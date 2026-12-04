@@ -17,4 +17,4 @@ Un jeu pour apprendre à lire au CP. Filou, un petit chat beige-orange, accompag
 - `js/` : le code (contenu pédagogique, moteur, dessins, sons, mini-jeux, application).
 - `fonts/` : polices libres (Andika, Baloo 2, Playwrite FR Moderne).
 
-Version publiée : V2 (03/11/2026) — monde 4, défi f / v, maison de Filou, écoute de la lecture mot à mot ; inclut le réveil de la voix sur iPad (correctif de la V1).
+Version publiée : V2 (03/11/2026, corrigée le 04/12/2026 : voix plus lente pour les syllabes et la dictée, encouragements variés, prononciation des syllabes) — monde 4, défi f / v, maison de Filou, écoute de la lecture mot à mot ; inclut le réveil de la voix sur iPad (correctif de la V1).

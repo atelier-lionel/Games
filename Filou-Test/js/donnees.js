@@ -45,10 +45,10 @@ var FILOU_DATA = (function () {
     { id: "R3", monde: 3, type: "revision", g: [],         titre: "Révision", page: 30 },
     { id: "z",  monde: 4, type: "consonne", g: ["z"],      titre: "z",      page: 40, exemple: "zéro" },
     { id: "pr", monde: 4, type: "groupe", lie: "r", g: ["pr", "br", "tr", "dr", "cr", "gr", "fr", "vr"], titre: "pr br…",
-      nom: "pr br tr dr cr gr fr vr", page: "41-42", syllabes: ["pra", "bra", "tra", "cra"] },
+      nom: "pr br tr dr cr gr fr vr", page: 42, syllabes: ["pra", "bra", "tra", "cra"] },
     { id: "pl", monde: 4, type: "groupe", lie: "l", g: ["pl", "bl", "cl", "gl", "fl", "vl"], titre: "pl bl…",
-      nom: "pl bl cl gl fl vl", page: "43-45", syllabes: ["pla", "bla", "cla", "fla"] },
-    { id: "R4", monde: 4, type: "revision", g: [],         titre: "Révision", page: 46 },
+      nom: "pl bl cl gl fl vl", page: 44, syllabes: ["pla", "bla", "cla", "fla"] },
+    { id: "R4", monde: 4, type: "revision", g: [],         titre: "Révision", page: 48 },
   ];
 
   /* Défis « Ne confonds pas » (pages de fin du manuel) : hors du chemin, ils ne bloquent rien.
@@ -61,8 +61,10 @@ var FILOU_DATA = (function () {
   /* Prononciation des syllabes dites seules par la voix du Mac (Trouve la syllabe, Fabrique, défi).
      Dite seule, une syllabe peut être lue comme un sigle (« za » → « zone d'activité », « vo » → « V.O. »).
      Règle : un mot qui se prononce pareil quand il existe (sa → ça, pi → pie) ; sinon la voyelle prend
-     un accent (à, î, ô, û), orthographe qui ne ressemble à aucun sigle (za → zà). Les syllabes en é
+     un accent (à, ô, û), orthographe qui ne ressemble à aucun sigle (za → zà). Les syllabes en é
      sont gardées telles quelles (l'accent suffit) ou remplacées par un homophone (fé → fée).
+     Corrigé après écoute sur le Mac (04/12/2026) : « î » est lu « i accent circonflexe » → terminaison -ie
+     (zi → zie) ; dr, tl, dl étaient épelés → apostrophe (dri → d'ri, tla → t'la) ; ro → rô (o fermé).
      À valider à l'oreille : espace parent › « Écouter toutes les syllabes ».
      Un enregistrement sons/syllabes/<syllabe>.m4a passe avant. Toute syllabe de toutesSyllabes()
      (moteur.js) doit figurer ici : tests/test_moteur.js le vérifie. */
@@ -70,34 +72,34 @@ var FILOU_DATA = (function () {
     // consonne + a, i, o, u, é
     sa: "ça", si: "si", so: "seau", su: "su", sé: "sé",
     la: "là", li: "lit", lo: "lot", lu: "lu", lé: "lé",
-    ra: "rat", ri: "riz", ro: "rot", ru: "rue", ré: "ré",
+    ra: "rat", ri: "riz", ro: "rô", ru: "rue", ré: "ré",
     na: "nà", ni: "ni", no: "nos", nu: "nu", né: "né",
     ma: "ma", mi: "mie", mo: "mot", mu: "mû", mé: "mé",
-    fa: "fa", fi: "fî", fo: "faux", fu: "fut", fé: "fée",
+    fa: "fa", fi: "fie", fo: "faux", fu: "fut", fé: "fée",
     va: "va", vi: "vit", vo: "veau", vu: "vu", vé: "vé",
     pa: "pas", pi: "pie", po: "pot", pu: "pu", pé: "pé",
-    ba: "bas", bi: "bî", bo: "beau", bu: "bu", bé: "bé",
-    ta: "tas", ti: "tî", to: "tôt", tu: "tu", té: "thé",
+    ba: "bas", bi: "bie", bo: "beau", bu: "bu", bé: "bé",
+    ta: "tas", ti: "tie", to: "tôt", tu: "tu", té: "thé",
     da: "dà", di: "dit", do: "dos", du: "du", dé: "dé",
-    za: "zà", zi: "zî", zo: "zoo", zu: "zû", zé: "zé",
+    za: "zà", zi: "zie", zo: "zoo", zu: "zû", zé: "zé",
     // consonne + r + a, i, o, u, é
     pra: "prà", pri: "prix", pro: "prô", pru: "prû", pré: "pré",
     bra: "bras", bri: "bris", bro: "brô", bru: "bru", bré: "bré",
     tra: "trà", tri: "tri", tro: "trop", tru: "trû", tré: "tré",
-    dra: "drap", dri: "drî", dro: "drô", dru: "dru", dré: "dré",
+    dra: "d'ra", dri: "d'ri", dro: "d'rô", dru: "d'ru", dré: "d'ré",
     cra: "crà", cri: "cri", cro: "croc", cru: "cru", cré: "crée",
     gra: "gras", gri: "gris", gro: "gros", gru: "grue", gré: "gré",
     fra: "frà", fri: "frit", fro: "frô", fru: "frû", fré: "fré",
-    vra: "vrà", vri: "vrî", vro: "vrô", vru: "vrû", vré: "vré",
+    vra: "vrà", vri: "vrie", vro: "vrô", vru: "vrû", vré: "vré",
     // consonne + l + a, i, o, u, é (tl et dl : seulement fabriqués par erreur dans la fabrique)
     pla: "plat", pli: "pli", plo: "plot", plu: "plu", plé: "plé",
-    bla: "blà", bli: "blî", blo: "blô", blu: "blû", blé: "blé",
-    tla: "tlà", tli: "tlî", tlo: "tlô", tlu: "tlû", tlé: "tlé",
-    dla: "dlà", dli: "dlî", dlo: "dlô", dlu: "dlû", dlé: "dlé",
-    cla: "clà", cli: "clî", clo: "clos", clu: "clû", clé: "clé",
-    gla: "glà", gli: "glî", glo: "glô", glu: "glu", glé: "glé",
-    fla: "flà", fli: "flî", flo: "flot", flu: "flû", flé: "flé",
-    vla: "vlà", vli: "vlî", vlo: "vlô", vlu: "vlû", vlé: "vlé",
+    bla: "blà", bli: "blie", blo: "blô", blu: "blû", blé: "blé",
+    tla: "t'la", tli: "t'li", tlo: "t'lô", tlu: "t'lu", tlé: "t'lé",
+    dla: "d'la", dli: "d'li", dlo: "d'lô", dlu: "d'lu", dlé: "d'lé",
+    cla: "clà", cli: "clie", clo: "clos", clu: "clû", clé: "clé",
+    gla: "glà", gli: "glie", glo: "glô", glu: "glu", glé: "glé",
+    fla: "flà", fli: "flie", flo: "flot", flu: "flû", flé: "flé",
+    vla: "vlà", vli: "vlie", vlo: "vlô", vlu: "vlû", vlé: "vlé",
   };
 
   /* Phrase du son, dite à l'ouverture d'un niveau consonne (le Mac ne sait pas dire « fff ») */
