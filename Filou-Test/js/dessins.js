@@ -75,6 +75,25 @@ var DESSINS = (function () {
     ski: { vb: "38 56 124 48", svg: `<path d="M42 80 Q100 70 158 80" stroke="#2B2B2B" stroke-width="10" fill="none"/><path d="M42 80 Q100 70 158 80" stroke="#FF8A3D" stroke-width="10" fill="none" stroke-dasharray="10 8"/><rect x="58" y="62" width="84" height="38" rx="18" fill="#B07BE0" stroke="#2B2B2B" stroke-width="5"/><path d="M62 88 Q100 78 138 88 L136 96 Q100 102 64 96 Z" fill="#FF9AA8" opacity=".9"/><path d="M68 92 Q100 86 132 92" stroke="#FFD54A" stroke-width="3" fill="none"/><path d="M68 72 Q80 64 96 66" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>` },
     luge: { vb: "128 150 82 64", svg: `<path d="M138 196 L196 196 Q206 196 204 186" stroke="#5B4636" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M146 196 L148 186 M186 196 L184 186" stroke="#5B4636" stroke-width="4"/><rect x="138" y="170" width="62" height="16" rx="5" fill="#D7362C" stroke="#9C2119" stroke-width="3"/><path d="M150 170 L150 186 M164 170 L164 186 M178 170 L178 186" stroke="#9C2119" stroke-width="2"/><path d="M200 172 Q210 160 198 156" stroke="#F5B931" stroke-width="3" fill="none"/>` },
   });
+  // V3 : collections de la ferme, du château, de l'espace
+  const etoileP = (x, y, r, c) => { let d = ""; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r; d += (k ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + " " + (y + q * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${c}" stroke="#C98A10" stroke-width="1.5" stroke-linejoin="round"/>`; };
+  Object.assign(ACC, {
+    bandana: { vb: "54 112 92 64", svg: `<path d="M58 122 Q100 142 142 122 L140 134 Q100 152 60 134 Z" fill="#D7362C" stroke="#9C2119" stroke-width="2.5"/><path d="M78 138 Q100 146 122 138 L100 172 Z" fill="#D7362C" stroke="#9C2119" stroke-width="2.5" stroke-linejoin="round"/><circle cx="92" cy="146" r="2.6" fill="#fff"/><circle cx="106" cy="148" r="2.6" fill="#fff"/><circle cx="100" cy="158" r="2.6" fill="#fff"/><circle cx="74" cy="132" r="2.4" fill="#fff"/><circle cx="126" cy="132" r="2.4" fill="#fff"/>` },
+    casquette: { vb: "56 2 112 60", svg: `<path d="M64 46 Q64 10 100 8 Q136 10 136 46 Z" fill="#2E9150" stroke="#1D6B38" stroke-width="3"/><path d="M60 44 L150 44 Q164 46 160 56 L60 52 Z" fill="#1D6B38"/><circle cx="100" cy="10" r="4.5" fill="#1D6B38"/><path d="M84 24 Q100 18 116 24" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>` },
+    tournesol: { vb: "28 6 68 68", svg: (() => { let p = ""; for (let i = 0; i < 12; i++) { const a = i * 30; p += `<ellipse cx="62" cy="26" rx="5" ry="12" transform="rotate(${a} 62 40)" fill="#FFD54A" stroke="#E0A800" stroke-width="1.5"/>`; } return p + `<circle cx="62" cy="40" r="10" fill="#7A4A1E"/><circle cx="59" cy="37" r="2" fill="#A86B32"/><circle cx="65" cy="42" r="2" fill="#A86B32"/>`; })() },
+    clochette: { vb: "54 112 92 64", svg: `<path d="M58 122 Q100 142 142 122 L141 132 Q100 152 59 132 Z" fill="#8A5328" stroke="#5B3A1E" stroke-width="2.5"/><path d="M88 142 Q88 166 100 168 Q112 166 112 142 Z" fill="#C9D3D8" stroke="#6B7C8F" stroke-width="3"/><circle cx="100" cy="170" r="4" fill="#6B7C8F"/><path d="M92 148 L92 160" stroke="#fff" stroke-width="2.5" opacity=".7"/>` },
+    oeufs: { vb: "136 104 68 88", svg: `<path d="M150 150 Q170 110 190 150" stroke="#8A5328" stroke-width="5" fill="none"/><ellipse cx="160" cy="150" rx="9" ry="12" fill="#FFF6E5" stroke="#D9C3A0" stroke-width="2"/><ellipse cx="178" cy="148" rx="9" ry="12" fill="#F5E1C0" stroke="#D9C3A0" stroke-width="2"/><path d="M144 154 L196 154 L190 186 L150 186 Z" fill="#C9934E" stroke="#8A5328" stroke-width="3" stroke-linejoin="round"/><path d="M146 166 L194 166 M148 176 L192 176" stroke="#8A5328" stroke-width="2"/>` },
+    heaume: { vb: "56 -24 94 80", svg: `<path d="M60 52 Q58 4 100 2 Q142 4 140 52 Z" fill="#B9C6D3" stroke="#6B7C8F" stroke-width="3"/><path d="M100 2 L100 52 M62 40 L138 40" stroke="#6B7C8F" stroke-width="3"/><path d="M100 4 Q108 -16 130 -20 Q118 -6 114 8 Z" fill="#D7362C" stroke="#9C2119" stroke-width="2"/><path d="M72 20 Q80 12 92 10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>` },
+    hennin: { vb: "68 -46 80 90", svg: `<path d="M100 -40 L76 40 L124 40 Z" fill="#FF8FB1" stroke="#E0607F" stroke-width="3" stroke-linejoin="round"/><path d="M100 -40 Q132 -8 142 40" stroke="#fff" stroke-width="6" fill="none" opacity=".85"/><path d="M80 32 L120 32" stroke="#F5B931" stroke-width="5"/>${etoileP(100, 6, 7, "#FFE27A")}` },
+    epee: { vb: "148 108 44 104", svg: `<path d="M170 176 L170 120" stroke="#D9A866" stroke-width="10" stroke-linecap="round"/><path d="M167 124 L167 170" stroke="#F2D1A0" stroke-width="2.5"/><path d="M154 178 L186 178" stroke="#8A5328" stroke-width="7" stroke-linecap="round"/><path d="M170 182 L170 204" stroke="#8A5328" stroke-width="8" stroke-linecap="round"/>` },
+    bouclier: { vb: "16 112 58 86", svg: `<path d="M22 118 L68 118 L68 150 Q68 178 45 192 Q22 178 22 150 Z" fill="#2F8FD8" stroke="#F5B931" stroke-width="5" stroke-linejoin="round"/><path d="M45 124 L45 186 M26 146 L64 146" stroke="#F5B931" stroke-width="5"/>` },
+    baguette: { vb: "140 102 70 102", svg: `<path d="M152 198 L184 134" stroke="#5B3A1E" stroke-width="6" stroke-linecap="round"/>${etoileP(188, 124, 15, "#F5B931")}<circle cx="166" cy="116" r="3" fill="#FFE27A"/><circle cx="204" cy="108" r="2.5" fill="#FFE27A"/><circle cx="206" cy="140" r="2" fill="#FFE27A"/>` },
+    astronaute: { vb: "20 0 160 160", svg: `<circle cx="100" cy="80" r="74" fill="rgba(190,230,255,.22)" stroke="#E8EEF5" stroke-width="6"/><circle cx="100" cy="80" r="74" fill="none" stroke="#9FB3C8" stroke-width="2"/><path d="M48 44 Q64 16 96 10" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/><path d="M38 132 Q100 162 162 132" stroke="#C9D6E2" stroke-width="12" fill="none" stroke-linecap="round"/>` },
+    antennes: { vb: "54 -24 92 70", svg: `<path d="M60 44 Q100 22 140 44" stroke="#6C5CE7" stroke-width="6" fill="none"/><path d="M82 32 Q70 12 76 -6 M118 32 Q130 12 124 -6" stroke="#2B2B2B" stroke-width="3" fill="none"/><circle cx="76" cy="-10" r="8" fill="#7CE36B" stroke="#3E9B5B" stroke-width="2"/><circle cx="124" cy="-10" r="8" fill="#7CE36B" stroke="#3E9B5B" stroke-width="2"/>` },
+    reacteur: { vb: "16 110 54 92", svg: `<rect x="22" y="116" width="20" height="54" rx="8" fill="#C9D6E2" stroke="#6B7C8F" stroke-width="3"/><rect x="44" y="116" width="20" height="54" rx="8" fill="#C9D6E2" stroke="#6B7C8F" stroke-width="3"/><path d="M26 170 Q32 196 38 170 Z M48 170 Q54 196 60 170 Z" fill="#FF8A3D"/><path d="M29 170 Q32 184 35 170 Z M51 170 Q54 184 57 170 Z" fill="#FFE27A"/><rect x="22" y="130" width="42" height="6" fill="#D7362C"/>` },
+    etoiles: { vb: "54 116 92 50", svg: `<path d="M60 124 Q100 152 140 124" stroke="#6C5CE7" stroke-width="3" fill="none"/>${[[70, 133], [84, 141], [100, 144], [116, 141], [130, 133]].map(([x, y], k) => etoileP(x, y, 7, k % 2 ? "#FFE27A" : "#F5B931")).join("")}` },
+    planete: { vb: "134 92 80 112", svg: `<path d="M170 200 Q160 170 172 142" stroke="#5B4636" stroke-width="2" fill="none"/><circle cx="174" cy="120" r="20" fill="#FF9E5E" stroke="#D7662C" stroke-width="3"/><path d="M162 112 Q170 106 180 108" stroke="#FFD0A8" stroke-width="3" fill="none"/><ellipse cx="174" cy="120" rx="34" ry="8" fill="none" stroke="#F5B931" stroke-width="4" transform="rotate(-15 174 120)"/>` },
+  });
   const ZONES = ["dos", "cou", "taille", "yeux", "tete", "patte"];
 
   function habiller(svg, porte) {
@@ -181,7 +200,61 @@ ${sapins}
 <path d="M0 530 Q300 505 640 525 T1000 520 V600 H0 Z" fill="#FFFFFF"/>
 <g class="flocons">${flocons}</g>`;
   }
-  const DECORS = { jardin, foret, plage, montagne };
+  /* V3 : la ferme, le château enchanté, l'espace */
+  function ferme() {
+    const r = alea(17); let botte = "", poules = "", fleurs = "";
+    for (let i = 0; i < 3; i++) { const x = 560 + i * 90, y = 470; botte += `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="38" ry="30" fill="#E9C65A" stroke="#C9A23A" stroke-width="3"/><path d="M-30 -8 Q0 -14 30 -8 M-34 6 Q0 0 34 6" stroke="#C9A23A" stroke-width="2" fill="none"/></g>`; }
+    for (let i = 0; i < 4; i++) { const x = 360 + i * 60 + r() * 20, y = 530 + r() * 30, s = i % 2 ? -1 : 1;
+      poules += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s} 1)"><ellipse cx="0" cy="0" rx="18" ry="14" fill="#fff" stroke="#D9D2C5" stroke-width="2"/><circle cx="14" cy="-12" r="8" fill="#fff" stroke="#D9D2C5" stroke-width="2"/><path d="M12 -21 Q15 -26 18 -20" fill="#D7362C"/><path d="M21 -12 L27 -10 L21 -8 Z" fill="#F5A623"/><circle cx="16" cy="-13" r="1.5" fill="#2B2B2B"/><path d="M-4 14 L-4 20 M4 14 L4 20" stroke="#F5A623" stroke-width="2"/></g>`; }
+    for (let i = 0; i < 40; i++) { const x = r() * 1000, y = 500 + r() * 100; fleurs += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(2 + r() * 2).toFixed(1)}" fill="${["#FFFFFF", "#FFD54A", "#FF8FB1"][i % 3]}"/>`; }
+    let barriere = ""; for (let i = 0; i < 14; i++) barriere += `<rect x="${i * 75}" y="418" width="10" height="46" rx="3" fill="#FFF4E3" stroke="#C9A27A" stroke-width="2"/>`;
+    return `<defs><linearGradient id="cielFe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD0F2"/><stop offset="1" stop-color="#EAF8FF"/></linearGradient></defs>
+<rect width="1000" height="600" fill="url(#cielFe)"/>
+<circle cx="120" cy="90" r="85" fill="#FFF3B0" opacity=".5"/><circle cx="120" cy="90" r="52" fill="#FFE27A"/>
+${nuages(r, 4, 50, 170)}
+<path d="M0 330 Q200 260 420 310 T800 290 T1000 300 V600 H0 Z" fill="#A6D98A"/>
+<path d="M0 380 Q160 350 300 372 L1000 360 V600 H0 Z" fill="#8FCB70"/>
+<path d="M300 372 L1000 330 L1000 400 L300 420 Z" fill="#D9B45A" opacity=".55"/>
+<path d="M300 380 L1000 342 M300 396 L1000 360 M300 410 L1000 378" stroke="#C9A23A" stroke-width="2" opacity=".6"/>
+<g transform="translate(800 400)"><rect x="-90" y="-120" width="180" height="120" fill="#C63D2F" stroke="#8E2A20" stroke-width="4"/><path d="M-106 -116 L0 -190 L106 -116 Z" fill="#8E2A20"/><path d="M-96 -118 L0 -182 L96 -118" stroke="#fff" stroke-width="6" fill="none"/><rect x="-36" y="-70" width="72" height="70" fill="#fff"/><rect x="-30" y="-64" width="60" height="64" fill="#C63D2F"/><path d="M-30 -64 L30 0 M30 -64 L-30 0" stroke="#fff" stroke-width="6"/><circle cx="0" cy="-130" r="16" fill="#fff"/><circle cx="0" cy="-130" r="11" fill="#5B3A1E"/></g>
+<path d="M0 430 L1000 430 M0 450 L1000 450" stroke="#FFF4E3" stroke-width="7"/>${barriere}
+<path d="M0 470 Q300 450 620 470 T1000 462 V600 H0 Z" fill="#7DBE5E"/>
+${botte}${poules}${fleurs}`;
+  }
+  function chateau() {
+    const r = alea(23); let etoiles = "", fanions = "";
+    for (let i = 0; i < 30; i++) etoiles += `<circle cx="${(r() * 1000).toFixed(0)}" cy="${(r() * 220).toFixed(0)}" r="${(1 + r() * 2).toFixed(1)}" fill="#fff" opacity="${(0.4 + r() * 0.6).toFixed(2)}"/>`;
+    const cols = ["#D7362C", "#F5B931", "#2F8FD8", "#2E9150", "#FF8FB1"];
+    for (let i = 0; i < 16; i++) { const x = 40 + i * 60; fanions += `<path d="M${x} ${520 + (i % 2) * 6} L${x + 30} ${520 + (i % 2) * 6} L${x + 15} ${548 + (i % 2) * 6} Z" fill="${cols[i % 5]}"/>`; }
+    const tour = (x, y, w, h, c) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="#E9DDF5" stroke="#9C86C0" stroke-width="3"/><path d="M${x - w / 2 - 10} ${y - h} L${x} ${y - h - w * 1.3} L${x + w / 2 + 10} ${y - h} Z" fill="${c}" stroke="#6A3F8E" stroke-width="3" stroke-linejoin="round"/><path d="M${x} ${y - h - w * 1.3} L${x} ${y - h - w * 1.3 - 30}" stroke="#6A3F8E" stroke-width="3"/><path d="M${x} ${y - h - w * 1.3 - 30} L${x + 28} ${y - h - w * 1.3 - 22} L${x} ${y - h - w * 1.3 - 14} Z" fill="#F5B931"/><rect x="${x - 8}" y="${y - h + 26}" width="16" height="24" rx="8" fill="#FFE27A" stroke="#9C86C0" stroke-width="2"/>`;
+    let creneaux = ""; for (let i = 0; i < 10; i++) creneaux += `<rect x="${510 + i * 26}" y="208" width="16" height="20" fill="#E9DDF5" stroke="#9C86C0" stroke-width="3"/>`;
+    return `<defs><linearGradient id="cielC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E7CC3"/><stop offset=".55" stop-color="#E7B7D8"/><stop offset="1" stop-color="#FFE3C9"/></linearGradient></defs>
+<rect width="1000" height="600" fill="url(#cielC)"/>${etoiles}
+<circle cx="140" cy="100" r="46" fill="#FFF7D1"/><circle cx="160" cy="88" r="40" fill="#A895D1" opacity=".5"/>
+${nuages(r, 2, 120, 200)}
+<path d="M0 360 Q220 290 460 330 T1000 320 V600 H0 Z" fill="#A7C98A"/>
+<g>${creneaux}<rect x="500" y="228" width="270" height="170" fill="#E9DDF5" stroke="#9C86C0" stroke-width="3"/>
+<path d="M605 398 L605 330 Q635 292 665 330 L665 398 Z" fill="#8A5A34" stroke="#5B3A1E" stroke-width="3"/><path d="M635 312 L635 398" stroke="#5B3A1E" stroke-width="2"/>
+${tour(500, 398, 70, 230, "#9B6CD8")}${tour(770, 398, 70, 230, "#9B6CD8")}${tour(635, 230, 56, 80, "#FF8FB1")}</g>
+<path d="M0 410 Q260 380 560 404 T1000 396 V600 H0 Z" fill="#8DBD6E"/>
+<path d="M560 404 Q600 470 520 600 L700 600 Q680 470 700 400 Z" fill="#E8D3A8" opacity=".9"/>
+<path d="M0 500 Q300 480 640 498 T1000 492 V600 H0 Z" fill="#79AE5C"/>
+<path d="M20 520 Q500 560 990 520" stroke="#6A3F8E" stroke-width="2" fill="none"/>${fanions}`;
+  }
+  function espace() {
+    const r = alea(29); let etoiles = "", crateres = "";
+    for (let i = 0; i < 90; i++) etoiles += `<circle cx="${(r() * 1000).toFixed(0)}" cy="${(r() * 470).toFixed(0)}" r="${(0.8 + r() * 2.2).toFixed(1)}" fill="#fff" opacity="${(0.4 + r() * 0.6).toFixed(2)}"/>`;
+    for (let i = 0; i < 9; i++) { const x = 40 + r() * 920, y = 500 + r() * 80, k = 0.6 + r() * 0.8; crateres += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(34 * k).toFixed(0)}" ry="${(10 * k).toFixed(0)}" fill="#9AA3B8" stroke="#7E879C" stroke-width="2"/>`; }
+    return `<defs><linearGradient id="cielE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141B45"/><stop offset=".7" stop-color="#3A2F7A"/><stop offset="1" stop-color="#5D4C9E"/></linearGradient>
+<radialGradient id="nebu" cx=".7" cy=".3" r=".5"><stop offset="0" stop-color="#FF8FB1" stop-opacity=".35"/><stop offset="1" stop-color="#FF8FB1" stop-opacity="0"/></radialGradient></defs>
+<rect width="1000" height="600" fill="url(#cielE)"/><rect width="1000" height="600" fill="url(#nebu)"/>${etoiles}
+<g transform="translate(820 140)"><circle r="70" fill="#FF9E5E"/><path d="M-60 -20 Q0 -40 62 -14 M-66 14 Q0 -4 66 16" stroke="#E0763C" stroke-width="10" fill="none" opacity=".7"/><ellipse rx="120" ry="24" fill="none" stroke="#F5D27A" stroke-width="10" transform="rotate(-12)"/></g>
+<g transform="translate(170 110)"><circle r="34" fill="#7FD1F5"/><path d="M-20 -14 Q-4 -24 10 -10 Q0 4 -18 0 Z M4 10 Q18 4 24 16 Q10 24 4 10 Z" fill="#5DB86F"/></g>
+<g transform="translate(560 250) rotate(25)"><path d="M0 -60 Q22 -30 22 20 L-22 20 Q-22 -30 0 -60 Z" fill="#F4F4F8" stroke="#9AA3B8" stroke-width="3"/><circle cy="-14" r="10" fill="#7FD1F5" stroke="#9AA3B8" stroke-width="3"/><path d="M-22 4 L-38 30 L-22 22 Z M22 4 L38 30 L22 22 Z" fill="#D7362C"/><path d="M-12 22 Q0 60 12 22 Z" fill="#FF8A3D"/><path d="M-6 22 Q0 44 6 22 Z" fill="#FFE27A"/></g>
+<path d="M0 470 Q250 430 520 462 T1000 450 V600 H0 Z" fill="#C3C9D9"/>
+<path d="M0 520 Q300 500 640 516 T1000 510 V600 H0 Z" fill="#B0B7CA"/>${crateres}`;
+  }
+  const DECORS = { jardin, foret, plage, montagne, ferme, chateau, espace };
   const cacheDecor = {};
   function decor(nom) {
     if (!cacheDecor[nom]) cacheDecor[nom] = `<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DECORS[nom]()}</svg>`;

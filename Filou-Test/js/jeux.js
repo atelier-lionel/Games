@@ -1,4 +1,4 @@
-/* Filou lit — les 9 mini-jeux (V2, corrections du 19/11/2026)
+/* Filou lit — les 9 mini-jeux (V3)
    Chaque jeu dessine son exercice dans ui.table et se résout avec les points gagnés :
    1 = réussi du premier coup, 0.5 = réussi au deuxième essai, 0 = solution montrée. */
 "use strict";
@@ -9,29 +9,26 @@ var JEUX = (function () {
   const attendre = ms => new Promise(r => setTimeout(r, ms));
 
   /* Texte → HTML : lettres muettes en gris, graphèmes du niveau en rouge
-     (lettres, groupes « br » à l'intérieur des mots, mots-outils entiers « et », « est ») */
+     (lettres, groupes « br », graphèmes « ou », « ch »… repérés par le moteur, mots-outils entiers « et », « les ») */
   function enHTML(texte, focus = []) {
-    const lettres = new Set(focus.filter(g => g.length === 1));
-    const groupes = focus.filter(g => M.GROUPES.includes(g));
-    const mots = focus.filter(g => g.length > 1 && !M.GROUPES.includes(g));
-    let html = "", muette = false;
-    const parties = texte.split(/(\[|\])/);
-    for (const p of parties) {
-      if (p === "[") { muette = true; continue; }
-      if (p === "]") { muette = false; continue; }
-      if (muette) { html += `<span class="muette">${esc(p)}</span>`; continue; }
-      const morceaux = mots.length ? p.split(new RegExp(`(?<![\\p{L}])(${mots.join("|")})(?![\\p{L}])`, "iu")) : [p];
-      morceaux.forEach((m, i) => {
-        if (mots.length && i % 2 === 1) { html += `<span class="rouge">${esc(m)}</span>`; return; }
-        const ch = [...m];
-        for (let k = 0; k < ch.length; k++) {
-          const deux = (ch[k] + (ch[k + 1] || "")).toLocaleLowerCase("fr");
-          if (groupes.includes(deux)) { html += `<span class="rouge">${esc(ch[k] + ch[k + 1])}</span>`; k++; continue; }
-          html += lettres.has(ch[k].toLocaleLowerCase("fr")) ? `<span class="rouge">${esc(ch[k])}</span>` : esc(ch[k]);
-        }
-      });
+    const outils = focus.filter(g => g in D.OUTILS);
+    const rouges = new Set();   // positions (dans texte) des lettres à mettre en rouge
+    const re = /[^\s'’.,!?;:«»()-]+/g; let m;
+    while ((m = re.exec(texte))) {
+      const mot = m[0], d = m.index;
+      if (outils.includes(M.brut(mot).toLocaleLowerCase("fr"))) { for (let k = 0; k < mot.length; k++) if (mot[k] !== "[" && mot[k] !== "]") rouges.add(d + k); continue; }
+      for (const t of M.decouper(mot)) if (focus.includes(t.g)) for (let k = t.debut; k < t.fin; k++) if (mot[k] !== "[" && mot[k] !== "]") rouges.add(d + k);
     }
-    return html;
+    let html = "", muette = false, enRouge = false;
+    for (let k = 0; k < texte.length; k++) {
+      const c = texte[k];
+      if (c === "[") { muette = true; continue; }
+      if (c === "]") { muette = false; continue; }
+      const r = !muette && rouges.has(k);
+      if (r !== enRouge) { html += r ? `<span class="rouge">` : "</span>"; enRouge = r; }
+      html += muette ? `<span class="muette">${esc(c)}</span>` : esc(c);
+    }
+    return html + (enRouge ? "</span>" : "");
   }
   /* Même chose, mais chaque mot dans un <span class="mot"> (pour souligner les mots déjà lus) */
   function enMots(texte, focus = []) {
@@ -296,7 +293,7 @@ var JEUX = (function () {
       let rep = 0;
       dire = (r = rep) => ex.syllabe ? ui.lireSyllabe(ex.dire, rep = r) : ui.lire(ex.dire, { mot: true, rep: rep = r });
     } else {
-      const avant = ex.mot.slice(0, ex.trou), apresT = ex.mot.slice(ex.trou + 1);
+      const avant = ex.mot.slice(0, ex.trou), apresT = ex.mot.slice(ex.trou + (ex.long || 1));
       haut = `<div class="image-indice">${ex.image}</div><div class="a-lire">${enHTML(avant)}<span class="trou-lettre">?</span>${enHTML(apresT)}</div>`;
       dire = () => ui.lire(M.brut(ex.mot));
       apres = async () => { const t = ui.table.querySelector(".trou-lettre"); t.textContent = ex.cible; t.classList.add("rempli"); await ui.lire(M.brut(ex.mot)); };

@@ -350,3 +350,7 @@ button:focus-visible, [role="button"]:focus-visible { outline: 4px solid var(--o
   .coin-filou .filou { width: 90px; }
   .table { margin-bottom: 100px; }
 }
+
+/* V3 : présentation des petits mots (les des mes…) et des défis à texte */
+.lecon.petits-mots b { font-size: clamp(60px, 9vw, 110px); }
+.defi-lecon span { max-width: 220px; text-align: center; }
