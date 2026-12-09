@@ -97,7 +97,7 @@ var FILOU_DATA = (function () {
       syllabes: false, montre: ["er", "ez", "et"],
       intro: "À la fin d'un mot, er, ez et et chantent é ! La dernière lettre ne se lit pas : rocher, nez, poulet." },
     { id: "gn", monde: 7, type: "son", g: ["gn"],          titre: "gn",   page: 61, exemple: "montagne", syllabes: false,
-      intro: "Deux lettres, un son tout doux, comme dans montagne et araignée : gn !" },
+      intro: "Deux lettres, un son tout doux, comme dans montagne et araignée !" },
     { id: "R7", monde: 7, type: "revision", g: [],         titre: "Révision", page: 62 },
   ];
 
@@ -117,7 +117,7 @@ var FILOU_DATA = (function () {
       intro: "Ne confonds pas le début de dodo et le début de bébé ! Regarde bien, de gauche à droite. Pour dodo, on trace d'abord le rond, puis le bâton. Pour bébé, d'abord le bâton, puis le rond." },
     { id: "mn", paire: ["m", "n"], monde: 2, apres: "m", titre: "m n", nom: "Défi m / n", page: 91,
       aide: { m: "bouche fermée, 3 jambes", n: "dans le nez, 2 jambes" },
-      intro: "Ne confonds pas le début de mamie et le début de nid ! Pour mamie, la bouche reste fermée : mmm. Pour nid, la langue touche le haut de la bouche et le son passe par le nez. Et compte les petites jambes : trois pour mamie, deux pour nid !" },
+      intro: "Ne confonds pas le début de mamie et le début de nid ! Pour mamie, la bouche reste fermée. Pour nid, la langue touche le haut de la bouche et le son passe par le nez. Et compte les petites jambes : trois pour mamie, deux pour nid !" },
     { id: "cg", paire: ["c", "g"], monde: 5, apres: "g", titre: "c g", nom: "Défi c / g", page: 85,
       aide: { c: "souffle", g: "vibre" }, exemples: { c: "cadeau", g: "gâteau" } },
     { id: "chj", paire: ["ch", "j"], monde: 5, apres: "j", titre: "ch j", nom: "Défi ch / j", page: 89,
@@ -202,7 +202,7 @@ var FILOU_DATA = (function () {
     l: "Le l chante, la langue derrière les dents.",
     r: "Le r gratte au fond de la gorge.",
     n: "Le n chante dans le nez.",
-    m: "Le m chante, la bouche fermée : mmm, c'est bon !",
+    m: "Le m chante, la bouche fermée, comme quand c'est bon !",
     f: "Le f souffle, les dents sur la lèvre.",
     v: "Le v chante en soufflant, comme une voiture.",
     p: "Le p éclate, comme une bulle.",
@@ -576,7 +576,7 @@ var FILOU_DATA = (function () {
     // Série de bonnes réponses du premier coup (toutes les 3)
     bravoSerie: ["Quelle série{p} !", "Tu enchaînes{p} ! Je ronronne de joie !", "Rien ne t'arrête{p} !",
       "Tu lis comme une grande{p} !", "Encore juste ! Et encore, et encore !", "Tout juste, à chaque fois{p} !"],
-    reessaie: ["Presque ! On réessaie ?", "Hmm… regarde bien. Encore une fois ?"],
+    reessaie: ["Presque ! On réessaie ?", "Regarde bien. Encore une fois ?"],
     solution: ["Regarde, c'était ça.", "Voilà la réponse. On continue !"],
     rienEntendu: "Je n'ai rien entendu… Lis-le moi à voix haute !",
     // Fin d'un niveau réussi

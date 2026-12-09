@@ -194,9 +194,15 @@
     D.DEFIS.filter(d => d.monde === mondeAffiche).forEach(d => {
       const k = ids.indexOf(M.idx(d.apres)); if (k < 0) return;
       const [x0, y0] = pts[k];
-      let [x, y] = portrait ? [x0 + (x0 > 300 ? -170 : 170), y0 + 20] : [x0 - 40, y0 + (y0 > 330 ? -185 : 185)];
-      // V3 : deux défis proches (niveaux voisins) ne se chevauchent pas
-      for (const [px, py] of places) if (Math.abs(px - x) < 110 && Math.abs(py - y) < 120) { if (portrait) y += 120; else x += 115; }
+      // Place habituelle d'abord ; si elle touche un niveau ou un autre défi, l'autre côté du chemin, puis un peu plus loin
+      const cote = portrait ? (x0 > 300 ? -170 : 170) : (y0 > 330 ? -185 : 185);
+      const essais = portrait
+        ? [20, 40, 60, -20, 100].flatMap(dy => [[x0 + cote, y0 + dy], [x0 - cote, y0 + dy], [x0 - cote * 0.88, y0 + dy]])
+        : [-40, 0, 40, 75, -75, 115].flatMap(dx => [[x0 + dx, y0 + cote], [x0 + dx, y0 - cote]]);
+      const libre = ([x, y]) => x >= 55 && x <= W - 55 && y >= 80 && y <= H - 80
+        && pts.every(([px, py]) => Math.abs(px - x) >= 98 || y - py >= 148 || py - y >= 128) // étoiles et étiquette comprises
+        && places.every(([px, py]) => Math.abs(px - x) >= 100 || Math.abs(py - y) >= 145);
+      const [x, y] = essais.find(libre) || essais[0];
       places.push([x, y]);
       const ouvert = defiOuvert(d), nb = (etat.niveaux[d.id] || {}).etoiles || 0;
       svg += `<path d="M${x0} ${y0} L${x} ${y}" stroke="rgba(255,255,255,.7)" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>
@@ -622,8 +628,14 @@
   /* ---------- Espace parent (appui long de 2 secondes) ---------- */
   const bp = $("#btn-parent");
   let minuteur = null;
-  const debutAppui = e => { e.preventDefault(); bp.classList.add("appui"); minuteur = setTimeout(() => { bp.classList.remove("appui"); ouvrirParent(); }, 2000); };
-  const finAppui = () => { bp.classList.remove("appui"); clearTimeout(minuteur); };
+  const jauge = $("#jauge-parent"); // l'afficher relance son animation de 2 secondes (style.css)
+  const finAppui = () => { clearTimeout(minuteur); jauge.hidden = true; };
+  const debutAppui = e => { e.preventDefault(); finAppui(); jauge.hidden = false; minuteur = setTimeout(() => { finAppui(); doigtPose = true; ouvrirParent(); }, 2000); };
+  // L'espace parent s'ouvre sous le doigt encore posé : en le levant, on ne doit pas toucher « Revenir au jeu ».
+  // Un vrai toucher commence toujours par un nouveau pointerdown ; un clic sans lui est donc ignoré, une fois.
+  let doigtPose = false;
+  addEventListener("pointerdown", () => { doigtPose = false; }, true);
+  addEventListener("click", e => { if (doigtPose) { doigtPose = false; e.stopPropagation(); e.preventDefault(); } }, true);
   bp.addEventListener("pointerdown", debutAppui);
   ["pointerup", "pointerleave", "pointercancel"].forEach(t => bp.addEventListener(t, finAppui));
   bp.addEventListener("click", () => { if (!$("#ecran-parent").hidden) return; bulle("Pour papa : appui long sur ⚙️"); });

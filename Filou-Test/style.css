@@ -309,11 +309,17 @@ button:focus-visible, [role="button"]:focus-visible { outline: 4px solid var(--o
 .parent th { color: #5B6F73; font-weight: 600; }
 .parent textarea { width: 100%; min-height: 120px; font: 13px ui-monospace, Menlo, monospace; border-radius: 10px; border: 1px solid #C9D6D3; padding: 10px; }
 
-/* Bouton parent à appui long */
-.btn-parent { position: relative; }
-.btn-parent svg.anneau { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); pointer-events: none; }
-.btn-parent svg.anneau circle { fill: none; stroke: var(--sarcelle); stroke-width: 5; stroke-dasharray: 170; stroke-dashoffset: 170; }
-.btn-parent.appui svg.anneau circle { transition: stroke-dashoffset 2s linear; stroke-dashoffset: 0; }
+/* Bouton parent à appui long : la jauge se remplit au centre de l'écran (sur le bouton, le doigt la cacherait) */
+.btn-parent { touch-action: none; -webkit-touch-callout: none; }
+.jauge-parent { position: fixed; z-index: 25; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  width: min(380px, calc(100vw - 48px)); padding: 22px 28px; border-radius: var(--rayon); background: var(--papier); box-shadow: 0 10px 40px rgba(19, 40, 44, .4);
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.jauge-parent .roue { font-size: 64px; line-height: 1; }
+.jauge-parent b { font-size: 28px; line-height: 1.1; }
+.jauge-parent small { font-size: 18px; color: var(--encre-douce); }
+.barre-jauge { width: 100%; height: 22px; border-radius: 11px; background: #D5E0DE; overflow: hidden; }
+.barre-jauge i { display: block; height: 100%; background: var(--sarcelle); transform-origin: left; animation: remplit 2s linear both; }
+@keyframes remplit { from { transform: scaleX(0); } }
 
 /* Croquette volante */
 .vol { position: fixed; z-index: 50; width: 40px; height: 40px; pointer-events: none; transition: transform .8s cubic-bezier(.5, -0.3, .7, 1), opacity .8s; }
@@ -335,7 +341,9 @@ button:focus-visible, [role="button"]:focus-visible { outline: 4px solid var(--o
 @keyframes danse { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-24px) rotate(-8deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-24px) rotate(8deg); } }
 .filou.mange .bouche { animation: bouche .15s 6 alternate; }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } 
+  .barre-jauge i { animation: remplit 2s linear both !important; } /* la jauge informe : elle avance toujours */
+}
 
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
   .maison { flex-direction: column; }
