@@ -149,7 +149,8 @@ button:focus-visible, [role="button"]:focus-visible { outline: 4px solid var(--o
 .cursive { font-family: var(--f-cursive); }
 .modele { font-family: var(--f-lire); font-size: clamp(90px, 14vw, 150px); line-height: 1; background: #FFF6DE; border-radius: 30px; padding: 6px 40px 16px; border: 4px dashed var(--or); }
 .a-lire { font-family: var(--f-lire); font-size: clamp(56px, 9vw, 104px); line-height: 1.1; text-wrap: balance; }
-.a-lire.phrase { font-size: clamp(36px, 5.5vw, 64px); max-width: 22ch; }
+.a-lire.phrase { font-size: clamp(36px, 5.5vw, 64px); max-width: min(22ch, 100%); }
+.table > * { max-width: 100%; } /* Safari : une phrase longue passe à la ligne au lieu de sortir de la carte */
 .rouge { color: var(--rouge-son); }
 .muette { color: var(--muette); }
 .trou { display: inline-block; min-width: 2.6em; border-bottom: 5px solid var(--sarcelle); margin: 0 .15em; color: var(--sarcelle); }
