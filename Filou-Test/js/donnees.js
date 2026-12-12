@@ -196,6 +196,9 @@ var FILOU_DATA = (function () {
     jou: "joue", jon: "jonc", jan: "gens", jin: "geint", joi: "joie",
   };
 
+  /* Voix de Windows (Chrome sur PC) : elle lit « cas », « cô », « cû » avec le son s. Ces écritures remplacent PRONONCE sur Windows */
+  const PRONONCE_WINDOWS = { ca: "ka", co: "ko", cu: "ku" };
+
   /* Phrase du son, dite à l'ouverture d'un niveau consonne (le Mac ne sait pas dire « fff ») */
   const INDICES = {
     s: "Le s siffle comme un serpent.",
@@ -610,7 +613,7 @@ var FILOU_DATA = (function () {
     },
   };
 
-  return { MONDES, NIVEAUX, DEFIS, PRONONCE, INDICES, OUTILS, MOTS, MOTS_SANS_IMAGE, PHRASES, TROUS,
+  return { MONDES, NIVEAUX, DEFIS, PRONONCE, PRONONCE_WINDOWS, INDICES, OUTILS, MOTS, MOTS_SANS_IMAGE, PHRASES, TROUS,
     COLLECTIONS, ACCESSOIRES, RAYONS, TYPES_MAISON, MAISON, FILOU };
 })();
 

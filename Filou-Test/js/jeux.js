@@ -102,7 +102,7 @@ var JEUX = (function () {
   /* ---------- 3. Trouve la syllabe entendue ---------- */
   async function trouveSyllabe(ex, ui) {
     ui.table.innerHTML = `<div class="consigne">${hautParleur(true)}</div>
-      <div class="choix">${ex.options.map(o => `<button class="carte-choix" data-v="${esc(o)}"><span>${enHTML(o, ui.focus)}</span></button>`).join("")}</div>`;
+      <div class="choix">${ex.options.map(o => `<button class="carte-choix" data-v="${esc(o)}"><span>${enHTML(o)}</span></button>`).join("")}</div>`;
     let rep = 0;
     const dire = (r = rep) => ui.lireSyllabe(ex.dire, rep = r);
     brancherHautParleur(ui.table, dire);
@@ -121,7 +121,7 @@ var JEUX = (function () {
       ui.table.innerHTML = `<div class="consigne">${hautParleur()}<span>Fabrique la syllabe !</span></div>
         <div class="cases">${ex.morceaux.map((_, i) => `<div class="case${i === 0 ? " prochaine" : ""}" data-i="${i}"></div>`).join("")}</div>
         <div class="rangees${n === 3 ? " trois" : ""}">${ex.rangees.map((r, k) => `<div class="rangee"><div class="rangee-titre">${esc(r.nom)}</div>
-        <div class="tuiles">${r.tuiles.map(t => `<button class="tuile${r.voyelle ? " voyelle" : ""}${k === 1 && n === 3 ? " accroche" : ""}" data-k="${k}" data-t="${esc(t)}">${r.voyelle ? esc(t) : enHTML(t, ui.focus)}</button>`).join("")}</div></div>`).join("")}</div>`;
+        <div class="tuiles">${r.tuiles.map(t => `<button class="tuile${r.voyelle ? " voyelle" : ""}${k === 1 && n === 3 ? " accroche" : ""}" data-k="${k}" data-t="${esc(t)}">${r.voyelle ? esc(t) : enHTML(t)}</button>`).join("")}</div></div>`).join("")}</div>`;
       const cases = [...ui.table.querySelectorAll(".case")];
       let rep = 0;
       const dire = (r = rep) => ui.lireSyllabe(ex.dire, rep = r);

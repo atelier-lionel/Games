@@ -4,6 +4,9 @@
 (function () {
   const VERSION = "V3";
   const D = FILOU_DATA, M = FILOU_MOTEUR, N = D.NIVEAUX, MD = MAISON_DESSINS;
+  /* Écriture des syllabes donnée à la voix : celle du Mac, corrigée pour la voix de Windows */
+  const PRON = /Windows/.test(navigator.userAgent) ? { ...D.PRONONCE, ...D.PRONONCE_WINDOWS } : D.PRONONCE;
+
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = JEUX.esc, attendre = JEUX.attendre;
@@ -296,7 +299,7 @@
       html = `<h2 class="lecon-titre">Deux lettres qui se tiennent la main</h2>
         <div class="accroche"><b class="rouge">${esc(ex[0])}</b><span class="main">🤝</span><b class="rouge">${esc(ex[1])}</b><span class="egal">→</span><b class="rouge">${esc(ex)}</b><span class="plus">+ a →</span><b><span class="rouge">${esc(ex)}</span>a</b></div>
         <div class="groupes">${niv.g.map(g => `<span class="rouge">${esc(g)}</span>`).join("")}</div>`;
-      texte = `Quand le ${niv.lie === "r" ? "r" : "l"} s'accroche à une consonne, on les lit ensemble, d'un seul coup ! Écoute : ${niv.syllabes.map(x => D.PRONONCE[x] || x).join(", ")}.`;
+      texte = `Quand le ${niv.lie === "r" ? "r" : "l"} s'accroche à une consonne, on les lit ensemble, d'un seul coup ! Écoute : ${niv.syllabes.map(x => PRON[x] || x).join(", ")}.`;
     } else if (niv.type === "outil" && niv.lecon) {
       // V3 : les des mes tes ses, ils elles
       html = `<h2 class="lecon-titre">Des petits mots</h2><div class="lecon petits-mots">${niv.lecon.map(([m, ex]) => `<div><b>${esc(m)}</b><span>${esc(ex)}</span></div>`).join("")}</div>`;
@@ -366,7 +369,7 @@
       dire: (t, f) => jeton === monJeton ? dire(t, f) : Promise.resolve(),
       lire: (t, o) => jeton === monJeton ? VOIX.parler(t, o) : Promise.resolve(),
       // Syllabes et sons à reconnaître : vitesse des mots ; rep = numéro de réécoute (🔊)
-      lireSyllabe: (s, rep = 0) => jeton === monJeton ? VOIX.syllabe(s, D.PRONONCE, rep) : Promise.resolve(),
+      lireSyllabe: (s, rep = 0) => jeton === monJeton ? VOIX.syllabe(s, PRON, rep) : Promise.resolve(),
       lireSon: async (g, texte, rep = 0) => { if (jeton !== monJeton) return; if (!(await VOIX.lettre(g))) await VOIX.parler(texte, { mot: true, rep }); },
       // Encouragement adapté : série de bonnes réponses du premier coup, premier coup, deuxième essai
       bravo: async (depuis, pts = 1) => {
@@ -718,8 +721,8 @@
     $("#p-hauteur").oninput = e => { etat.reglages.hauteur = +e.target.value; $("#p-h-val").textContent = e.target.value; reg(); };
     $("#p-sons").onchange = e => { etat.reglages.sons = e.target.checked; reg(); };
     $("#p-ecoute").onchange = e => { etat.reglages.ecoute = e.target.checked; reg(); };
-    $("#p-test-fv").onclick = async () => { for (const s of ["fa", "va", "fo", "vo", "fu", "vu"]) { await VOIX.syllabe(s, D.PRONONCE); await attendre(350); } };
-    $("#p-test").onclick = async () => { await VOIX.filou("Coucou ! Je suis Filou."); await VOIX.parler("la fumée, le navire"); for (const s of ["fa", "vo", "mi"]) { await VOIX.syllabe(s, D.PRONONCE); await attendre(300); } };
+    $("#p-test-fv").onclick = async () => { for (const s of ["fa", "va", "fo", "vo", "fu", "vu"]) { await VOIX.syllabe(s, PRON); await attendre(350); } };
+    $("#p-test").onclick = async () => { await VOIX.filou("Coucou ! Je suis Filou."); await VOIX.parler("la fumée, le navire"); for (const s of ["fa", "vo", "mi"]) { await VOIX.syllabe(s, PRON); await attendre(300); } };
     $("#p-rapport").value = rapport();
     $("#p-copier").onclick = async () => {
       const t = $("#p-rapport");
@@ -739,7 +742,7 @@
     const p = $("#ecran-parent");
     const syls = M.toutesSyllabes();
     const attaques = [...new Set(syls.map(x => x.slice(0, -1)))];
-    const bouton = x => { const e = D.PRONONCE[x] || x; return `<button class="btn clair syl" data-s="${esc(x)}"><b>${esc(x)}</b>${e !== x ? ` <small>→ ${esc(e)}</small>` : ""}</button>`; };
+    const bouton = x => { const e = PRON[x] || x; return `<button class="btn clair syl" data-s="${esc(x)}"><b>${esc(x)}</b>${e !== x ? ` <small>→ ${esc(e)}</small>` : ""}</button>`; };
     p.innerHTML = `<div class="parent-int">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>Toutes les syllabes</h1><span class="espace"></span><button class="btn" id="s-retour">Retour</button></div>
       <div class="bloc">
@@ -750,13 +753,13 @@
     </div>`;
     let tour = 0;   // chaque « Tout écouter » ou « Arrêter » invalide l'enchaînement précédent
     const marquer = b => p.querySelectorAll(".syl").forEach(x => x.classList.toggle("or", x === b));
-    p.querySelectorAll(".syl").forEach(b => b.onclick = () => { tour++; VOIX.stop(); marquer(b); VOIX.syllabe(b.dataset.s, D.PRONONCE); });
+    p.querySelectorAll(".syl").forEach(b => b.onclick = () => { tour++; VOIX.stop(); marquer(b); VOIX.syllabe(b.dataset.s, PRON); });
     $("#s-tout").onclick = async () => {
       const moi = ++tour;
       for (const b of p.querySelectorAll(".syl")) {
         if (moi !== tour) return;
         marquer(b); b.scrollIntoView({ block: "nearest" });
-        await VOIX.syllabe(b.dataset.s, D.PRONONCE); await attendre(400);
+        await VOIX.syllabe(b.dataset.s, PRON); await attendre(400);
       }
       marquer(null);
     };
