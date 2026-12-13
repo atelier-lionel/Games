@@ -1,9 +1,12 @@
-/* Filou lit — application : écrans, carte des mondes, déroulé d'un niveau, défis, maison de Filou, espace parent (V2) */
+/* Filou lit — application : écrans, carte des mondes, déroulé d'un niveau, défis, maison de Filou, espace parent (V3) */
 "use strict";
 
 (function () {
-  const VERSION = "V2";
+  const VERSION = "V3";
   const D = FILOU_DATA, M = FILOU_MOTEUR, N = D.NIVEAUX, MD = MAISON_DESSINS;
+  /* Écriture des syllabes donnée à la voix : celle du Mac, corrigée pour la voix de Windows */
+  const PRON = /Windows/.test(navigator.userAgent) ? { ...D.PRONONCE, ...D.PRONONCE_WINDOWS } : D.PRONONCE;
+
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = JEUX.esc, attendre = JEUX.attendre;
@@ -190,15 +193,25 @@
     let svg = `<path d="${chemin(pts)}" stroke="rgba(255,255,255,.85)" stroke-width="22" fill="none" stroke-linecap="round"/>
       <path d="${chemin(pts)}" stroke="#E7C79A" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="2 22"/>`;
     // Défis « Ne confonds pas » : médaillons à côté du chemin
+    const places = [];
     D.DEFIS.filter(d => d.monde === mondeAffiche).forEach(d => {
       const k = ids.indexOf(M.idx(d.apres)); if (k < 0) return;
       const [x0, y0] = pts[k];
-      const [x, y] = portrait ? [x0 + (x0 > 300 ? -170 : 170), y0 + 20] : [x0 - 40, y0 + (y0 > 330 ? -185 : 185)];
+      // Place habituelle d'abord ; si elle touche un niveau ou un autre défi, l'autre côté du chemin, puis un peu plus loin
+      const cote = portrait ? (x0 > 300 ? -170 : 170) : (y0 > 330 ? -185 : 185);
+      const essais = portrait
+        ? [20, 40, 60, -20, 100].flatMap(dy => [[x0 + cote, y0 + dy], [x0 - cote, y0 + dy], [x0 - cote * 0.88, y0 + dy]])
+        : [-40, 0, 40, 75, -75, 115].flatMap(dx => [[x0 + dx, y0 + cote], [x0 + dx, y0 - cote]]);
+      const libre = ([x, y]) => x >= 55 && x <= W - 55 && y >= 80 && y <= H - 80
+        && pts.every(([px, py]) => Math.abs(px - x) >= 98 || y - py >= 148 || py - y >= 128) // étoiles et étiquette comprises
+        && places.every(([px, py]) => Math.abs(px - x) >= 100 || Math.abs(py - y) >= 145);
+      const [x, y] = essais.find(libre) || essais[0];
+      places.push([x, y]);
       const ouvert = defiOuvert(d), nb = (etat.niveaux[d.id] || {}).etoiles || 0;
       svg += `<path d="M${x0} ${y0} L${x} ${y}" stroke="rgba(255,255,255,.7)" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>
       <g class="noeud defi ${ouvert ? "ouvert" : "ferme"}" data-defi="${d.id}" role="button" tabindex="0" aria-label="${esc(d.nom)}">
         <g class="pierre"><path d="M${x} ${y - 50} L${x + 46} ${y - 24} L${x + 46} ${y + 24} L${x} ${y + 50} L${x - 46} ${y + 24} L${x - 46} ${y - 24} Z" fill="${ouvert ? "#FFF3C4" : "#DDE5E3"}" stroke="${ouvert ? "#C98A10" : "#B9C6C3"}" stroke-width="5" stroke-linejoin="round"/>
-        <text x="${x}" y="${y + 12}" text-anchor="middle" font-size="34" font-family="Andika Filou, sans-serif" fill="${ouvert ? "#D7362C" : "#9AAAA7"}">${esc(d.paire.join(" "))}</text></g>
+        <text x="${x}" y="${y + (d.paire.join(" ").length > 3 ? 9 : 12)}" text-anchor="middle" font-size="${d.paire.join(" ").length > 3 ? 26 : 34}" font-family="Andika Filou, sans-serif" fill="${ouvert ? "#D7362C" : "#9AAAA7"}">${esc(d.paire.join(" "))}</text></g>
         <text x="${x}" y="${y - 58}" text-anchor="middle" font-size="20" font-weight="800" font-family="Baloo Filou, sans-serif" fill="#5a3b00" stroke="#fff" stroke-width="5" paint-order="stroke">Défi</text>
         ${ouvert ? etoilesMini(nb, x, y + 66) : `<text x="${x + 34}" y="${y - 28}" font-size="24" text-anchor="middle" ${EMOJI}>🔒</text>`}
       </g>`;
@@ -210,7 +223,7 @@
       const nb = (etat.niveaux[niv.id] || {}).etoiles || 0;
       const fond = st === "ferme" ? "#DDE5E3" : rev ? "#FFE7A3" : "#FFFDF8";
       const bord = st === "actuel" ? "#1E6E6A" : st === "fait" ? "#F5B931" : rev ? "#C98A10" : "#B9C6C3";
-      const taille = niv.titre.length > 3 ? (rev ? 0 : 27) : niv.titre.length > 1 ? 34 : 46;
+      const taille = niv.titre.length > 6 ? 21 : niv.titre.length > 3 ? (rev ? 0 : 27) : niv.titre.length > 1 ? 34 : 46;
       const label = rev ? `<text x="${x}" y="${y + 16}" text-anchor="middle" font-size="46" ${EMOJI}>🏰</text>`
         : `<text x="${x}" y="${y + taille * 0.34}" text-anchor="middle" font-size="${taille}" font-family="Andika Filou, sans-serif" fill="${st === "ferme" ? "#9AAAA7" : "#D7362C"}">${esc(niv.titre)}</text>`;
       const icone = st === "ferme" ? `<text x="${x + r - 12}" y="${y - r + 18}" font-size="28" text-anchor="middle" ${EMOJI}>🔒</text>`
@@ -272,15 +285,34 @@
       texte = niv.type === "voyelle"
         ? `Voici un son qui chante : ${niv.dire} ! Comme dans ${niv.exemple}.`
         : `Voici un nouveau son ! ${D.INDICES[g]} Comme au début de ${niv.exemple}.`;
+      // V3 : plusieurs écritures du même son (c qu k)
+      if (niv.montre) html += `<div class="groupes">${niv.montre.map(x => `<span class="rouge">${esc(x)}</span>`).join("")}</div>`;
+    } else if (niv.type === "son") {
+      // V3 : graphème de plusieurs lettres (ou, on…) ou lecture selon la lettre qui suit (ce, ge…)
+      const g = (niv.montre || niv.g)[0]; sonLettre = niv.g[0];
+      html = `<h2 class="lecon-titre">Un nouveau son</h2>
+        <div class="lecon"><div><b>${esc(g)}</b><span>script</span></div><div><b class="cursive">${esc(g)}</b><span>attaché</span></div></div>
+        ${(niv.montre || niv.g).length > 1 ? `<div class="groupes">${(niv.montre || niv.g).map(x => `<span class="rouge">${esc(x)}</span>`).join("")}</div>` : ""}`;
+      texte = niv.intro;
     } else if (niv.type === "groupe") {
       const ex = niv.g[0];
       html = `<h2 class="lecon-titre">Deux lettres qui se tiennent la main</h2>
         <div class="accroche"><b class="rouge">${esc(ex[0])}</b><span class="main">🤝</span><b class="rouge">${esc(ex[1])}</b><span class="egal">→</span><b class="rouge">${esc(ex)}</b><span class="plus">+ a →</span><b><span class="rouge">${esc(ex)}</span>a</b></div>
         <div class="groupes">${niv.g.map(g => `<span class="rouge">${esc(g)}</span>`).join("")}</div>`;
-      texte = `Quand le ${niv.lie === "r" ? "r" : "l"} s'accroche à une consonne, on les lit ensemble, d'un seul coup ! Écoute : ${niv.syllabes.map(x => D.PRONONCE[x] || x).join(", ")}.`;
+      texte = `Quand le ${niv.lie === "r" ? "r" : "l"} s'accroche à une consonne, on les lit ensemble, d'un seul coup ! Écoute : ${niv.syllabes.map(x => PRON[x] || x).join(", ")}.`;
+    } else if (niv.type === "outil" && niv.lecon) {
+      // V3 : les des mes tes ses, ils elles
+      html = `<h2 class="lecon-titre">Des petits mots</h2><div class="lecon petits-mots">${niv.lecon.map(([m, ex]) => `<div><b>${esc(m)}</b><span>${esc(ex)}</span></div>`).join("")}</div>`;
+      texte = niv.intro;
     } else if (niv.type === "outil") {
       html = `<h2 class="lecon-titre">Deux petits mots</h2><div class="lecon"><div><b>et</b><span>Léa et Rémi</span></div><div><b>est</b><span>Rémi est là</span></div></div>`;
       texte = "Deux petits mots à bien regarder : et, comme dans Léa et Rémi. Et est, comme dans Rémi est là.";
+    } else if (niv.type === "defi" && niv.intro) {
+      // V3 : défis qui ne passent pas par la gorge (d/b, m/n, ou/on, on/an)
+      const [a, b] = niv.paire;
+      html = `<h2 class="lecon-titre">Ne confonds pas !</h2>
+        <div class="lecon defi-lecon"><div><b>${esc(a)}</b><span>${esc(niv.aide[a])}</span></div><div><b>${esc(b)}</b><span>${esc(niv.aide[b])}</span></div></div>`;
+      texte = niv.intro;
     } else if (niv.type === "defi") {
       const [a, b] = niv.paire;
       html = `<h2 class="lecon-titre">Ne confonds pas !</h2>
@@ -337,7 +369,7 @@
       dire: (t, f) => jeton === monJeton ? dire(t, f) : Promise.resolve(),
       lire: (t, o) => jeton === monJeton ? VOIX.parler(t, o) : Promise.resolve(),
       // Syllabes et sons à reconnaître : vitesse des mots ; rep = numéro de réécoute (🔊)
-      lireSyllabe: (s, rep = 0) => jeton === monJeton ? VOIX.syllabe(s, D.PRONONCE, rep) : Promise.resolve(),
+      lireSyllabe: (s, rep = 0) => jeton === monJeton ? VOIX.syllabe(s, PRON, rep) : Promise.resolve(),
       lireSon: async (g, texte, rep = 0) => { if (jeton !== monJeton) return; if (!(await VOIX.lettre(g))) await VOIX.parler(texte, { mot: true, rep }); },
       // Encouragement adapté : série de bonnes réponses du premier coup, premier coup, deuxième essai
       bravo: async (depuis, pts = 1) => {
@@ -599,8 +631,14 @@
   /* ---------- Espace parent (appui long de 2 secondes) ---------- */
   const bp = $("#btn-parent");
   let minuteur = null;
-  const debutAppui = e => { e.preventDefault(); bp.classList.add("appui"); minuteur = setTimeout(() => { bp.classList.remove("appui"); ouvrirParent(); }, 2000); };
-  const finAppui = () => { bp.classList.remove("appui"); clearTimeout(minuteur); };
+  const jauge = $("#jauge-parent"); // l'afficher relance son animation de 2 secondes (style.css)
+  const finAppui = () => { clearTimeout(minuteur); jauge.hidden = true; };
+  const debutAppui = e => { e.preventDefault(); finAppui(); jauge.hidden = false; minuteur = setTimeout(() => { finAppui(); doigtPose = true; ouvrirParent(); }, 2000); };
+  // L'espace parent s'ouvre sous le doigt encore posé : en le levant, on ne doit pas toucher « Revenir au jeu ».
+  // Un vrai toucher commence toujours par un nouveau pointerdown ; un clic sans lui est donc ignoré, une fois.
+  let doigtPose = false;
+  addEventListener("pointerdown", () => { doigtPose = false; }, true);
+  addEventListener("click", e => { if (doigtPose) { doigtPose = false; e.stopPropagation(); e.preventDefault(); } }, true);
   bp.addEventListener("pointerdown", debutAppui);
   ["pointerup", "pointerleave", "pointercancel"].forEach(t => bp.addEventListener(t, finAppui));
   bp.addEventListener("click", () => { if (!$("#ecran-parent").hidden) return; bulle("Pour papa : appui long sur ⚙️"); });
@@ -683,8 +721,8 @@
     $("#p-hauteur").oninput = e => { etat.reglages.hauteur = +e.target.value; $("#p-h-val").textContent = e.target.value; reg(); };
     $("#p-sons").onchange = e => { etat.reglages.sons = e.target.checked; reg(); };
     $("#p-ecoute").onchange = e => { etat.reglages.ecoute = e.target.checked; reg(); };
-    $("#p-test-fv").onclick = async () => { for (const s of ["fa", "va", "fo", "vo", "fu", "vu"]) { await VOIX.syllabe(s, D.PRONONCE); await attendre(350); } };
-    $("#p-test").onclick = async () => { await VOIX.filou("Coucou ! Je suis Filou."); await VOIX.parler("la fumée, le navire"); for (const s of ["fa", "vo", "mi"]) { await VOIX.syllabe(s, D.PRONONCE); await attendre(300); } };
+    $("#p-test-fv").onclick = async () => { for (const s of ["fa", "va", "fo", "vo", "fu", "vu"]) { await VOIX.syllabe(s, PRON); await attendre(350); } };
+    $("#p-test").onclick = async () => { await VOIX.filou("Coucou ! Je suis Filou."); await VOIX.parler("la fumée, le navire"); for (const s of ["fa", "vo", "mi"]) { await VOIX.syllabe(s, PRON); await attendre(300); } };
     $("#p-rapport").value = rapport();
     $("#p-copier").onclick = async () => {
       const t = $("#p-rapport");
@@ -704,7 +742,7 @@
     const p = $("#ecran-parent");
     const syls = M.toutesSyllabes();
     const attaques = [...new Set(syls.map(x => x.slice(0, -1)))];
-    const bouton = x => { const e = D.PRONONCE[x] || x; return `<button class="btn clair syl" data-s="${esc(x)}"><b>${esc(x)}</b>${e !== x ? ` <small>→ ${esc(e)}</small>` : ""}</button>`; };
+    const bouton = x => { const e = PRON[x] || x; return `<button class="btn clair syl" data-s="${esc(x)}"><b>${esc(x)}</b>${e !== x ? ` <small>→ ${esc(e)}</small>` : ""}</button>`; };
     p.innerHTML = `<div class="parent-int">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>Toutes les syllabes</h1><span class="espace"></span><button class="btn" id="s-retour">Retour</button></div>
       <div class="bloc">
@@ -715,13 +753,13 @@
     </div>`;
     let tour = 0;   // chaque « Tout écouter » ou « Arrêter » invalide l'enchaînement précédent
     const marquer = b => p.querySelectorAll(".syl").forEach(x => x.classList.toggle("or", x === b));
-    p.querySelectorAll(".syl").forEach(b => b.onclick = () => { tour++; VOIX.stop(); marquer(b); VOIX.syllabe(b.dataset.s, D.PRONONCE); });
+    p.querySelectorAll(".syl").forEach(b => b.onclick = () => { tour++; VOIX.stop(); marquer(b); VOIX.syllabe(b.dataset.s, PRON); });
     $("#s-tout").onclick = async () => {
       const moi = ++tour;
       for (const b of p.querySelectorAll(".syl")) {
         if (moi !== tour) return;
         marquer(b); b.scrollIntoView({ block: "nearest" });
-        await VOIX.syllabe(b.dataset.s, D.PRONONCE); await attendre(400);
+        await VOIX.syllabe(b.dataset.s, PRON); await attendre(400);
       }
       marquer(null);
     };

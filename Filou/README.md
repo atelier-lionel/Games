@@ -1,8 +1,8 @@
 # Filou lit
 
-Un jeu pour apprendre à lire au CP. Filou, un petit chat beige-orange, accompagne l'enfant à travers quatre mondes (le jardin des voyelles, la forêt des syllabes, la plage des sons, la montagne enneigée) en suivant la progression d'une méthode syllabique : un son par niveau, et jamais un mot qui contient un son pas encore appris.
+Un jeu pour apprendre à lire au CP. Filou, un petit chat beige-orange, accompagne l'enfant à travers sept mondes (du jardin des voyelles jusqu'à l'espace) en suivant la progression d'une méthode syllabique : un son par niveau, et jamais un mot qui contient un son pas encore appris.
 
-**Jouer :** [atelier-lionel.github.io/Games/Filou/](https://atelier-lionel.github.io/Games/Filou/) — dans Safari (la lecture à voix haute utilise la reconnaissance vocale de Safari ; micro et dictée à autoriser).
+**Jouer :** [atelier-lionel.github.io/Games/Filou/](https://atelier-lionel.github.io/Games/Filou/) — dans Safari sur iPad et Mac, ou dans Chrome sur PC (la lecture à voix haute utilise la reconnaissance vocale du navigateur ; micro à autoriser).
 
 ## Dans le jeu
 
@@ -17,4 +17,4 @@ Un jeu pour apprendre à lire au CP. Filou, un petit chat beige-orange, accompag
 - `js/` : le code (contenu pédagogique, moteur, dessins, sons, mini-jeux, application).
 - `fonts/` : polices libres (Andika, Baloo 2, Playwrite FR Moderne).
 
-Version publiée : V2 (03/11/2026, corrigée le 04/12/2026 : voix plus lente pour les syllabes et la dictée, encouragements variés, prononciation des syllabes) — monde 4, défi f / v, maison de Filou, écoute de la lecture mot à mot ; inclut le réveil de la voix sur iPad (correctif de la V1).
+Version publiée : V3 (13/12/2026) — sept mondes : la ferme, le château enchanté et l'espace s'ajoutent (c, g, ch, j, ou, on, an, in, oi, ai, ce, ge, er, gn…), 9 défis « Ne confonds pas ».
