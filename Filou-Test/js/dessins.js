@@ -94,6 +94,19 @@ var DESSINS = (function () {
     etoiles: { vb: "54 116 92 50", svg: `<path d="M60 124 Q100 152 140 124" stroke="#6C5CE7" stroke-width="3" fill="none"/>${[[70, 133], [84, 141], [100, 144], [116, 141], [130, 133]].map(([x, y], k) => etoileP(x, y, 7, k % 2 ? "#FFE27A" : "#F5B931")).join("")}` },
     planete: { vb: "134 92 80 112", svg: `<path d="M170 200 Q160 170 172 142" stroke="#5B4636" stroke-width="2" fill="none"/><circle cx="174" cy="120" r="20" fill="#FF9E5E" stroke="#D7662C" stroke-width="3"/><path d="M162 112 Q170 106 180 108" stroke="#FFD0A8" stroke-width="3" fill="none"/><ellipse cx="174" cy="120" rx="34" ry="8" fill="none" stroke="#F5B931" stroke-width="4" transform="rotate(-15 174 120)"/>` },
   });
+  // V4 : collections de la mer et de la jungle
+  Object.assign(ACC, {
+    etoilemer: { vb: "106 -6 64 64", svg: `${etoileP(138, 26, 28, "#FF8A3D")}<circle cx="132" cy="18" r="2.5" fill="#FFD0A8"/><circle cx="144" cy="28" r="2.5" fill="#FFD0A8"/><circle cx="136" cy="34" r="2.5" fill="#FFD0A8"/>` },
+    perles: { vb: "54 116 92 48", svg: `<path d="M60 124 Q100 152 140 124" stroke="#C9D6E2" stroke-width="2" fill="none"/>${[64, 72, 80, 88, 96, 104, 112, 120, 128, 136].map((x, k) => { const y = 124 + 28 * Math.sin(Math.PI * (x - 60) / 80) * 0.75; return `<circle cx="${x}" cy="${y.toFixed(1)}" r="5" fill="#FFFDF8" stroke="#D9CBB8" stroke-width="1.5"/><circle cx="${x - 1.5}" cy="${(y - 1.5).toFixed(1)}" r="1.5" fill="#fff"/>`; }).join("")}` },
+    algues: { vb: "40 140 120 64", svg: `<path d="M48 168 Q100 196 152 168" stroke="#2E9150" stroke-width="10" fill="none" stroke-linecap="round"/>${[60, 78, 96, 114, 132].map((x, k) => `<path d="M${x} ${170 + (k % 2) * 6} q-6 12 0 22 q6 8 0 14" stroke="${k % 2 ? "#3FAE63" : "#6BC46D"}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join("")}` },
+    carapace: { vb: "8 106 74 96", svg: `<ellipse cx="44" cy="154" rx="32" ry="42" fill="#5DB86F" stroke="#2E7D46" stroke-width="4"/><path d="M44 120 L60 138 L56 162 L44 176 L32 162 L28 138 Z" fill="#8FD18B" stroke="#2E7D46" stroke-width="3"/><path d="M44 120 L44 112 M60 138 L74 132 M56 162 L72 172 M44 176 L44 194 M32 162 L16 172 M28 138 L14 132" stroke="#2E7D46" stroke-width="3"/>` },
+    trident: { vb: "144 96 56 112", svg: `<path d="M172 204 L172 116" stroke="#F5B931" stroke-width="6" stroke-linecap="round"/><path d="M156 118 Q156 136 172 136 Q188 136 188 118" stroke="#F5B931" stroke-width="5" fill="none"/><path d="M156 118 L152 104 L160 110 Z M188 118 L192 104 L184 110 Z M172 116 L172 100" stroke="#C98A10" stroke-width="3" fill="#F5B931"/><path d="M168 102 L172 94 L176 102 Z" fill="#F5B931"/>` },
+    explorateur: { vb: "40 -8 120 70", svg: `<ellipse cx="100" cy="44" rx="58" ry="12" fill="#E3C98F" stroke="#B0915A" stroke-width="3"/><path d="M62 44 Q62 2 100 0 Q138 2 138 44 Z" fill="#EFD9A6" stroke="#B0915A" stroke-width="3"/><path d="M63 34 Q100 42 137 34 L138 42 Q100 50 62 42 Z" fill="#5B8C3A"/><path d="M80 12 Q100 6 120 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>` },
+    jumelles: { vb: "62 112 76 72", svg: `<path d="M64 122 Q100 146 136 122" stroke="#5B3A1E" stroke-width="3" fill="none"/><rect x="80" y="140" width="16" height="30" rx="6" fill="#2B2B2B"/><rect x="104" y="140" width="16" height="30" rx="6" fill="#2B2B2B"/><rect x="94" y="148" width="12" height="10" fill="#4A4A4A"/><circle cx="88" cy="172" r="6" fill="#7FD1F5" stroke="#2B2B2B" stroke-width="3"/><circle cx="112" cy="172" r="6" fill="#7FD1F5" stroke="#2B2B2B" stroke-width="3"/>` },
+    perroquet: { vb: "4 70 70 100", svg: `<path d="M38 160 Q20 150 24 120 Q30 92 50 96 Q64 100 60 124 Q56 150 38 160 Z" fill="#D7362C" stroke="#9C2119" stroke-width="3"/><path d="M38 160 L30 190 L42 176 L46 192 Z" fill="#2F8FD8"/><path d="M30 130 Q40 150 52 132" fill="#F5B931"/><circle cx="50" cy="96" r="14" fill="#D7362C" stroke="#9C2119" stroke-width="3"/><path d="M60 94 Q72 98 62 108 Z" fill="#F5D27A" stroke="#B0915A" stroke-width="2"/><circle cx="52" cy="92" r="4" fill="#fff"/><circle cx="53" cy="92" r="2" fill="#2B2B2B"/>` },
+    liane: { vb: "40 140 120 64", svg: `<path d="M48 168 Q100 196 152 168" stroke="#7A5634" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M48 168 Q100 196 152 168" stroke="#4E7A2E" stroke-width="3" fill="none" stroke-dasharray="6 8"/>${[[66, 178], [100, 186], [134, 178]].map(([x, y]) => `<path d="M${x} ${y} q8 -12 18 -4 q-8 10 -18 4 Z" fill="#5DB86F"/>`).join("")}<circle cx="100" cy="190" r="6" fill="#FF5D8F"/>` },
+    banane: { vb: "140 104 66 88", svg: `<path d="M158 120 Q150 160 178 184 Q196 192 198 184 Q176 168 172 124 Z" fill="#FFD54A" stroke="#C99A10" stroke-width="3" stroke-linejoin="round"/><path d="M156 116 L162 122" stroke="#5B3A1E" stroke-width="5" stroke-linecap="round"/><path d="M164 136 Q166 160 182 176" stroke="#E0B400" stroke-width="2" fill="none"/>` },
+  });
   const ZONES = ["dos", "cou", "taille", "yeux", "tete", "patte"];
 
   function habiller(svg, porte) {
@@ -254,7 +267,50 @@ ${tour(500, 398, 70, 230, "#9B6CD8")}${tour(770, 398, 70, 230, "#9B6CD8")}${tour
 <path d="M0 470 Q250 430 520 462 T1000 450 V600 H0 Z" fill="#C3C9D9"/>
 <path d="M0 520 Q300 500 640 516 T1000 510 V600 H0 Z" fill="#B0B7CA"/>${crateres}`;
   }
-  const DECORS = { jardin, foret, plage, montagne, ferme, chateau, espace };
+  /* V4 : sous la mer, la jungle */
+  function mer() {
+    const r = alea(31); let algues = "", bulles = "", poissons = "", rayons = "";
+    for (let i = 0; i < 5; i++) { const x = 120 + i * 190; rayons += `<path d="M${x} 0 L${x + 70} 0 L${x - 60} 600 L${x - 150} 600 Z" fill="#fff" opacity=".07"/>`; }
+    for (let i = 0; i < 16; i++) { const x = 20 + i * 64 + r() * 30, h = 90 + r() * 120, c = ["#2E9150", "#3FAE63", "#6BC46D"][i % 3];
+      algues += `<path class="algue" d="M${x.toFixed(0)} 600 Q${(x - 24).toFixed(0)} ${(600 - h * 0.35).toFixed(0)} ${x.toFixed(0)} ${(600 - h * 0.6).toFixed(0)} T${x.toFixed(0)} ${(600 - h).toFixed(0)}" stroke="${c}" stroke-width="${(9 + r() * 6).toFixed(0)}" fill="none" stroke-linecap="round"/>`; }
+    for (let i = 0; i < 26; i++) { const x = r() * 1000, y = 40 + r() * 460; bulles += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(3 + r() * 7).toFixed(1)}" fill="none" stroke="#fff" stroke-width="2" opacity="${(0.35 + r() * 0.4).toFixed(2)}"/>`; }
+    const poisson = (x, y, k, c, s) => `<g transform="translate(${x} ${y}) scale(${s * k} ${k})"><path d="M-30 0 Q0 -24 30 0 Q0 24 -30 0 Z" fill="${c}"/><path d="M-28 0 L-50 -16 L-50 16 Z" fill="${c}"/><path d="M-4 -16 Q4 0 -4 16" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/><circle cx="16" cy="-4" r="4" fill="#fff"/><circle cx="17" cy="-4" r="2" fill="#2B2B2B"/></g>`;
+    poissons = poisson(240, 190, 1, "#FF8A3D", 1) + poisson(300, 230, 0.7, "#FFD54A", 1) + poisson(760, 150, 0.9, "#FF8FB1", -1) + poisson(640, 300, 0.6, "#7FD1F5", -1) + poisson(880, 260, 0.7, "#FFD54A", -1);
+    return `<defs><linearGradient id="eauM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FC3E8"/><stop offset=".6" stop-color="#1F86B8"/><stop offset="1" stop-color="#155F8E"/></linearGradient></defs>
+<rect width="1000" height="600" fill="url(#eauM)"/>${rayons}
+<path d="M0 18 Q60 8 120 18 T240 18 T360 18 T480 18 T600 18 T720 18 T840 18 T960 18 T1080 18" stroke="#BFF0FF" stroke-width="5" fill="none" opacity=".6"/>
+${poissons}
+<g transform="translate(130 470)"><path d="M0 0 Q-30 -60 -10 -110 M0 0 Q10 -70 40 -100 M0 0 Q40 -40 70 -60 M-6 -50 Q-40 -60 -50 -84" stroke="#FF7A8A" stroke-width="14" fill="none" stroke-linecap="round"/></g>
+<g transform="translate(860 480)"><path d="M0 0 Q-20 -50 -50 -80 M0 0 Q4 -60 20 -110 M0 0 Q30 -30 60 -70" stroke="#B07BE0" stroke-width="12" fill="none" stroke-linecap="round"/></g>
+<path d="M0 470 Q250 440 520 466 T1000 456 V600 H0 Z" fill="#E9D3A0"/>
+<path d="M0 520 Q300 500 640 516 T1000 510 V600 H0 Z" fill="#DDC28A"/>
+<g transform="translate(560 520)"><path d="M-16 8 Q0 -24 16 8 Z" fill="#FFE0E6" stroke="#E7A5B3" stroke-width="2"/></g>
+<g transform="translate(380 540)"><path d="M0 -14 L4 -4 L15 -4 L6 3 L10 14 L0 7 L-10 14 L-6 3 L-15 -4 L-4 -4 Z" fill="#FF9E5E"/></g>
+${algues}<g class="bulles">${bulles}</g>`;
+  }
+  function jungle() {
+    const r = alea(37); let feuilles = "", lianes = "", fleurs = "";
+    const feuille = (x, y, k, a, c) => `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${a.toFixed(0)}) scale(${k.toFixed(2)})"><path d="M0 0 Q40 -40 110 0 Q40 40 0 0 Z" fill="${c}"/><path d="M4 0 L104 0" stroke="#1E5E33" stroke-width="3" opacity=".6"/></g>`;
+    for (let i = 0; i < 26; i++) { const bas = i % 2, x = r() * 1000, y = bas ? 470 + r() * 120 : r() * 90, a = bas ? -150 + r() * 120 : 20 + r() * 140;
+      feuilles += feuille(x, y, 0.7 + r() * 0.8, a, ["#2E7D46", "#3FA35C", "#5DB86F", "#24673A"][i % 4]); }
+    for (let i = 0; i < 6; i++) { const x = 60 + i * 180 + r() * 40, h = 160 + r() * 140;
+      lianes += `<path d="M${x.toFixed(0)} 0 Q${(x + 30).toFixed(0)} ${(h / 2).toFixed(0)} ${(x - 10).toFixed(0)} ${h.toFixed(0)}" stroke="#4E7A2E" stroke-width="6" fill="none"/><ellipse cx="${(x - 10).toFixed(0)}" cy="${h.toFixed(0)}" rx="9" ry="14" fill="#5DB86F"/>`; }
+    for (let i = 0; i < 14; i++) { const x = r() * 1000, y = 520 + r() * 70; fleurs += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(4 + r() * 3).toFixed(1)}" fill="${["#FF5D8F", "#FFD54A", "#FF8A3D"][i % 3]}"/>`; }
+    return `<defs><linearGradient id="cielJ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE9C6"/><stop offset="1" stop-color="#E9F8D8"/></linearGradient>
+<linearGradient id="cascade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BDEBFF"/><stop offset="1" stop-color="#7FD1F5"/></linearGradient></defs>
+<rect width="1000" height="600" fill="url(#cielJ)"/>
+<path d="M0 260 Q120 160 240 230 T480 210 T720 200 T1000 220 V600 H0 Z" fill="#7CC47F" opacity=".7"/>
+<path d="M640 120 L700 120 L720 470 L620 470 Z" fill="url(#cascade)"/><path d="M652 140 L656 460 M672 130 L680 466 M690 140 L700 460" stroke="#fff" stroke-width="3" opacity=".6"/>
+<path d="M560 110 Q670 70 790 110 L790 140 Q670 110 560 140 Z" fill="#7A8F6A"/>
+<g transform="translate(150 470)"><path d="M0 0 Q-10 -150 20 -300" stroke="#7A5634" stroke-width="26" fill="none" stroke-linecap="round"/></g>
+<g transform="translate(880 470)"><path d="M0 0 Q14 -140 -10 -280" stroke="#7A5634" stroke-width="22" fill="none" stroke-linecap="round"/></g>
+<path d="M0 420 Q200 390 420 410 T1000 400 V600 H0 Z" fill="#5DA35E"/>
+<ellipse cx="670" cy="476" rx="120" ry="18" fill="#7FD1F5"/>
+<path d="M0 480 Q300 460 640 478 T1000 470 V600 H0 Z" fill="#4C8F4E"/>
+<g transform="translate(380 260)"><path d="M0 0 Q-16 -30 0 -46 Q16 -30 0 0 Z" fill="#D7362C"/><circle cx="0" cy="-48" r="10" fill="#D7362C"/><path d="M8 -50 L18 -46 L8 -42 Z" fill="#F5B931"/><circle cx="3" cy="-51" r="2.2" fill="#2B2B2B"/><path d="M-6 -6 L-4 26 L2 14 L6 26 L6 -6 Z" fill="#2F8FD8"/><path d="M-4 -30 Q-12 -18 -6 -6" stroke="#F5B931" stroke-width="5" fill="none"/></g>
+${lianes}${feuilles}${fleurs}`;
+  }
+  const DECORS = { jardin, foret, plage, montagne, ferme, chateau, espace, mer, jungle };
   const cacheDecor = {};
   function decor(nom) {
     if (!cacheDecor[nom]) cacheDecor[nom] = `<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DECORS[nom]()}</svg>`;

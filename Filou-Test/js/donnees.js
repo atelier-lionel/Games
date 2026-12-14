@@ -14,6 +14,8 @@ var FILOU_DATA = (function () {
     { n: 5, nom: "La ferme", decor: "ferme" },
     { n: 6, nom: "Le château enchanté", decor: "chateau" },
     { n: 7, nom: "Le voyage dans l'espace", decor: "espace" },
+    { n: 8, nom: "Sous la mer", decor: "mer" },
+    { n: 9, nom: "La jungle", decor: "jungle" },
   ];
 
   /* ---------- Niveaux (une leçon du manuel = un niveau) ----------
@@ -99,6 +101,42 @@ var FILOU_DATA = (function () {
     { id: "gn", monde: 7, type: "son", g: ["gn"],          titre: "gn",   page: 61, exemple: "montagne", syllabes: false,
       intro: "Deux lettres, un son tout doux, comme dans montagne et araignée !" },
     { id: "R7", monde: 7, type: "revision", g: [],         titre: "Révision", page: 62 },
+    // ---- V4 : pages 64 à 70 (monde 8, sous la mer) ----
+    { id: "au", monde: 8, type: "son", g: ["au", "eau"],   titre: "au eau", page: 64, exemple: "bateau", syllabes: false,
+      intro: "Au, et eau avec trois lettres, chantent le même son : o ! Comme dans auto et bateau." },
+    { id: "eu", monde: 8, type: "son", g: ["eu", "œu"],    titre: "eu œu", page: 65, exemple: "feu", syllabes: false,
+      intro: "Deux lettres, un seul son, la bouche en avant : eu ! Comme dans feu et cheveu. Et les deux lettres collées font pareil : œuf, cœur." },
+    { id: "ain", monde: 8, type: "son", g: ["ain", "ein"], titre: "ain ein", page: 66, exemple: "pain", syllabes: false,
+      intro: "Trois lettres, et elles chantent in, comme dans lapin ! Écoute : pain, main, peinture." },
+    { id: "ion", monde: 8, type: "son", g: ["ion", "ian", "ien", "ieu"], titre: "ion ien", nom: "ian ieu ion ien", page: 67,
+      exemple: "lion", syllabes: false, montre: ["ion", "ien", "ian", "ieu"],
+      intro: "La lettre i glisse vite sur le son qui suit : lion, chien, viande, pieuvre. On les lit d'un seul coup !" },
+    { id: "ill", monde: 8, type: "son", g: ["ill"],        titre: "ill",  page: 68, exemple: "fille", syllabes: false,
+      intro: "Après une consonne, ces trois lettres font i, puis un petit son qui glisse, comme dans fille, bille et papillon." },
+    { id: "ail", monde: 8, type: "son", g: ["ail", "eil", "euil", "ouil"], titre: "ail eil", nom: "aill eill euill ouill", page: 69,
+      exemple: "soleil", syllabes: false, montre: ["ail", "eil", "euil", "ouil"],
+      intro: "Après une voyelle, il ou ill glisse tout doux : soleil, abeille, feuille, grenouille, médaille !" },
+    { id: "R8", monde: 8, type: "revision", g: [],         titre: "Révision", page: 70 },
+    // ---- V4 : pages 72 à 78 (monde 9, la jungle) ----
+    // è1 : e qui se lit è devant deux consonnes ou une consonne finale (mer, veste) ; è2 : devant une consonne doublée (belle)
+    { id: "ef", monde: 9, type: "son", g: ["è1"],          titre: "er el…", nom: "ef er ec ep el es", page: 72, exemple: "mer",
+      syllabes: false, montre: ["er", "el", "es", "ec", "ef", "ep"],
+      intro: "Attention ! Quand la lettre e est suivie de deux consonnes, ou d'une consonne à la fin du mot, elle chante è : mer, sel, veste, serpent." },
+    { id: "elle", monde: 9, type: "son", g: ["è2"],        titre: "elle…", nom: "elle erre esse ette enne", page: 73, exemple: "belle",
+      syllabes: false, montre: ["elle", "erre", "esse", "ette", "enne"],
+      intro: "Devant deux consonnes jumelles, la lettre e chante aussi è : belle, terre, tresse, chaussette." },
+    { id: "y", monde: 9, type: "son", g: ["ay", "oy", "uy", "ey"], titre: "y", nom: "y entre deux voyelles", page: 74, exemple: "crayon",
+      syllabes: false, montre: ["ay", "oy", "uy"],
+      intro: "Entre deux voyelles, cette lettre-là compte pour deux i ! Comme dans crayon et voyage." },
+    { id: "ti", monde: 9, type: "son", g: ["ti"],          titre: "ti = si", nom: "ti qui se lit si", page: 75, exemple: "potion",
+      syllabes: false,
+      intro: "Devant on, ces deux lettres-là ne se lisent pas ti, mais si ! Comme dans potion et natation." },
+    { id: "sp", monde: 9, type: "son", g: ["sp", "st", "sc"], titre: "sp st sc", page: 76, exemple: "statue", syllabes: false,
+      texte: true,
+      intro: "Le son du serpent s'accroche à une autre consonne : sport, statue, squelette. On les lit vite, l'un après l'autre !" },
+    { id: "x", monde: 9, type: "son", g: ["x", "w"],       titre: "x w", page: 77, exemple: "taxi", syllabes: false,
+      intro: "Une lettre qui fait deux sons, comme dans taxi et boxe. Et une lettre qui chante comme dans wagon et kiwi !" },
+    { id: "R9", monde: 9, type: "revision", g: [],         titre: "Révision", page: 78 },
   ];
 
   /* Défis « Ne confonds pas » (pages de fin du manuel) : hors du chemin, ils ne bloquent rien.
@@ -128,6 +166,24 @@ var FILOU_DATA = (function () {
     { id: "onan", paire: ["on", "an"], monde: 6, apres: "an", titre: "on an", nom: "Défi on / an", page: 92,
       aide: { on: "bouche en rond", an: "bouche grande ouverte" },
       intro: "Ne confonds pas on, comme dans pont, et an, comme dans dent ! Regarde ta bouche dans un miroir. Pour on, elle fait un petit rond. Pour an, elle s'ouvre grand !" },
+    // V4 : défis à trois sons (paire de 3), gn / ill, inversions. Placés dans les mondes 8 et 9, après les leçons du manuel
+    { id: "ptc", paire: ["p", "t", "c"], monde: 8, apres: "eu", titre: "p t c", nom: "Défi p / t / c", page: 83,
+      aide: { p: "les lèvres", t: "la langue sur les dents", c: "le fond de la gorge" },
+      intro: "Trois sons qui éclatent : le début de pomme, de tomate et de coq. Pour pomme, ce sont les lèvres qui éclatent. Pour tomate, la langue tape derrière les dents. Pour coq, ça claque au fond de la gorge !" },
+    { id: "bdg", paire: ["b", "d", "g"], monde: 8, apres: "ain", titre: "b d g", nom: "Défi b / d / g", page: 86,
+      aide: { b: "les lèvres", d: "la langue sur les dents", g: "le fond de la gorge" },
+      intro: "Trois sons qui éclatent avec la voix : le début de bébé, de domino et de gâteau. Pour bébé, les lèvres. Pour domino, la langue derrière les dents. Pour gâteau, le fond de la gorge !" },
+    { id: "gnill", paire: ["gn", "ill"], monde: 8, apres: "ill", titre: "gn ill", nom: "Défi gn / ill", page: 94,
+      aide: { gn: "comme montagne", ill: "comme fille" },
+      intro: "Ne confonds pas le son doux de montagne et le son qui glisse de fille ! Écoute bien : araignée, papillon." },
+    { id: "fsch", paire: ["f", "s", "ch"], monde: 9, apres: "elle", titre: "f s ch", nom: "Défi f / s / ch", page: 90,
+      aide: { f: "les dents sur la lèvre", s: "le serpent", ch: "chut !" },
+      intro: "Trois sons qui soufflent : le début de fusée, de sirène et de chat. Pour fusée, les dents se posent sur la lèvre. Pour sirène, ça siffle comme un serpent. Pour chat, on fait chut !" },
+    // Inversions : la même paire de lettres dans un sens ou dans l'autre (ra ou ar) ; chaque exercice tire une des paires
+    { id: "inv", paire: ["ra", "ar"], monde: 9, apres: "ti", titre: "ra ar", nom: "Défi ra / ar…", page: 95,
+      inversions: [["ra", "ar"], ["or", "ro"], ["il", "li"], ["al", "la"], ["ol", "lo"], ["ur", "ru"]],
+      aide: {},
+      intro: "Les mêmes lettres, mais pas dans le même ordre ! Ra, comme dans rat, et ar, comme dans arbre. Regarde bien quelle lettre vient en premier." },
   ];
 
   /* Prononciation des syllabes dites seules par la voix du Mac (Trouve la syllabe, Fabrique, défi).
@@ -306,6 +362,41 @@ var FILOU_DATA = (function () {
     { m: "soulie[r]", e: "👞" }, { m: "sanglie[r]", e: "🐗" }, { m: "cerisie[r]", e: "🌸" },
     { m: "montagne", e: "⛰️" }, { m: "araignée", e: "🕷️" }, { m: "cygne", e: "🦢" }, { m: "champignon", e: "🍄" },
     { m: "peigne", e: "🪮" }, { m: "baignoire", e: "🛁" }, { m: "vigne", e: "🍇" },
+    // V4 · Monde 8 : au eau, eu œu, ain ein, ion ien ian ieu, ill, ail eil euil ouil
+    { m: "bateau", e: "⛵" }, { m: "oiseau", e: "🐦" }, { m: "château", e: "🏯" }, { m: "chapeau", e: "🎩" },
+    { m: "gâteau", e: "🎂" }, { m: "cadeau", e: "🎁" }, { m: "dinosaure", e: "🦕" }, { m: "chaussure", e: "👟" },
+    { m: "drapeau", e: "🚩" }, { m: "dauphin", e: "🐬" }, { m: "taureau", e: "🐂" }, { m: "auto", e: "🚙" },
+    { m: "seau", e: "🪣" }, { m: "pinceau", e: "🖌️" },
+    { m: "feu", e: "🧯" }, { m: "jeu", e: "🎮" }, { m: "fleur", e: "🌼" }, { m: "œuf", e: "🥚" },
+    { m: "cœur", e: "❤️" }, { m: "beurre", e: "🧈" }, { m: "chanteur", e: "🎤" }, { m: "danseuse", e: "💃" },
+    { m: "ordinateur", e: "💻" }, { m: "nœu[d]", e: "🎀" }, { m: "deu[x]", e: "2️⃣" }, { m: "neuf", e: "9️⃣" },
+    { m: "peur", e: "😱" }, { m: "bleu", e: "🔵" }, { m: "nageur", e: "🏊" },
+    { m: "pain", e: "🍞" }, { m: "main", e: "✋" }, { m: "train", e: "🚂" }, { m: "nain", e: "🧌" },
+    { m: "peinture", e: "🎨" }, { m: "copain", e: "🤝" }, { m: "frein", e: "🛑" },
+    { m: "lion", e: "🦁" }, { m: "avion", e: "✈️" }, { m: "camion", e: "🚚" }, { m: "chien", e: "🐕" },
+    { m: "pieuvre", e: "🐙" }, { m: "viande", e: "🥩" }, { m: "magicien", e: "🪄" }, { m: "musicien", e: "🎼" },
+    { m: "fille", e: "👧" }, { m: "bille", e: "🔮" }, { m: "quille", e: "🎳" }, { m: "chenille", e: "🐛" },
+    { m: "gorille", e: "🦍" }, { m: "papillon", e: "🦋" }, { m: "coquillage", e: "🐚" }, { m: "famille", e: "👨‍👩‍👧" },
+    { m: "myrtille", e: "🫐" },
+    { m: "soleil", e: "☀️" }, { m: "oreille", e: "👂" }, { m: "réveil", e: "⏰" }, { m: "abeille", e: "🍯" },
+    { m: "écureuil", e: "🐿️" }, { m: "fauteuil", e: "💺" }, { m: "feuille", e: "🍁" }, { m: "grenouille", e: "🐸" },
+    { m: "citrouille", e: "🎃" }, { m: "nouille[s]", e: "🍜" }, { m: "médaille", e: "🏅" }, { m: "corail", e: "🪸" },
+    { m: "éventail", e: "🪭" }, { m: "ail", e: "🧄" }, { m: "orteil", e: "🦶" }, { m: "maillo[t]", e: "🩱" },
+    // V4 · Monde 9 : e qui se lit è, y, ti = si, sp st sc, x w
+    { m: "sel", e: "🧂" }, { m: "ver", e: "🪱" }, { m: "serpen[t]", e: "🐍" }, { m: "veste", e: "🧥" },
+    { m: "insecte", e: "🐞" }, { m: "perle", e: "📿" }, { m: "cerveau", e: "🧠" }, { m: "merci", e: "🙏" },
+    { m: "bec", e: "🐤" }, { m: "chef", e: "👨‍🍳" },
+    { m: "terre", e: "🌍" }, { m: "lunette[s]", e: "👓" }, { m: "baguette", e: "🥖" }, { m: "raquette", e: "🏸" },
+    { m: "trompette", e: "🎺" }, { m: "chaussette", e: "🧦" }, { m: "noisette", e: "🌰" }, { m: "crevette", e: "🦐" },
+    { m: "omelette", e: "🍳" }, { m: "étiquette", e: "🏷️" }, { m: "fourchette", e: "🍴" }, { m: "échelle", e: "🪜" },
+    { m: "squelette", e: "💀" }, { m: "princesse", e: "👑" }, { m: "tonnerre", e: "🌩️" },
+    { m: "crayon", e: "✏️" }, { m: "joyeu[x]", e: "😄" }, { m: "frayeur", e: "😨" },
+    { m: "potion", e: "🧪" }, { m: "addition", e: "➕" }, { m: "natation", e: "🤽" }, { m: "invitation", e: "💌" },
+    { m: "multiplication", e: "✖️" },
+    { m: "statue", e: "🗽" }, { m: "stylo", e: "🖊️" }, { m: "spaghetti", e: "🍝" }, { m: "astronaute", e: "🧑‍🚀" },
+    { m: "moustique", e: "🦟" }, { m: "ski", e: "⛷️" }, { m: "spirale", e: "🌀" }, { m: "spor[t]", e: "⚽" },
+    { m: "taxi", e: "🚕" }, { m: "boxe", e: "🥊" }, { m: "saxophone", e: "🎷" }, { m: "wagon", e: "🚃" },
+    { m: "kiwi", e: "🥝" }, { m: "sandwich", e: "🥪" }, { m: "klaxon", e: "📯" }, { m: "xylophone", e: "🪘" },
   ];
 
   /* Mots sans image (lecture à voix haute) */
@@ -317,7 +408,12 @@ var FILOU_DATA = (function () {
     "copine", "carré", "Coralie", "Gaspar[d]", "Margo[t]", "figue", "chose", "Charle[s]", "riche", "Julie", "Jade",
     "joli", "déjà", "jupe", "pyjama", "Jule[s]", "nous", "vous", "tout", "rouge", "bonjour", "maman", "Simon", "pantalon", "dimanche",
     "lapin", "Sophie", "moi", "toi", "loin", "coin", "mais", "cela", "garçon", "Lucie",
-    "magique", "ne[z]", "dîne[r]", "chante[r]", "joue[r]", "asse[z]", "ligne", "Agnès"];
+    "magique", "ne[z]", "dîne[r]", "chante[r]", "joue[r]", "asse[z]", "ligne", "Agnès",
+    // V4
+    "aussi", "beau", "eau", "jaune", "hau[t]", "Paul", "Claude", "heureu[x]", "jeudi", "peu", "bonheur", "demain",
+    "matin", "plein", "bien", "rien", "combien", "mieu[x]", "vieu[x]", "Lucien", "gentille", "pareil", "travail",
+    "elle", "merci", "pelle", "belle", "avec", "chouette", "hier", "rayon", "voyage", "attention", "récréation",
+    "histoire", "piste", "escargo[t]", "mer", "noyau", "tuyau", "agneau", "Max", "Alex"];
 
   /* ---------- Phrases (niveau d'apparition calculé) ---------- */
   const PHRASES = [
@@ -369,6 +465,25 @@ var FILOU_DATA = (function () {
     "Le pompie[r] a un joue[t].", "Vene[z] dîne[r] !",
     "L'araignée est sur la montagne.", "Le cygne est sur le lac.", "Il a un champignon.", "Papi a un peigne.",
     "La baignoire est pleine.", "Agnès a gagné !",
+    // V4 · Monde 8
+    "Le bateau est sur l'eau.", "L'oiseau a un chapeau jaune.", "Papi a fai[t] un gâteau.", "Le dauphin saute hau[t].",
+    "Il y a un cadeau sou[s] le sapin.", "Le dinosaure a de grande[s] den[ts].",
+    "Le feu est bleu.", "Il y a deu[x] œuf[s] dan[s] le panier.", "Le chanteur a peur.", "Jeudi, on joue à un jeu.",
+    "Le nageur a une fleur.", "Il a du beurre sur son pain.",
+    "Le train est plein.", "Le nain a du pain dan[s] la main.", "Demain, je fai[s] de la peinture.", "Mon copain a du raisin.",
+    "Le lion a vu le chien.", "L'avion est loin du camion.", "La pieuvre est bien cachée.", "Le magicien a un lapin.",
+    "Le chien mange de la viande.",
+    "La fille a une bille.", "Le papillon est sur la chenille.", "Le gorille joue au[x] quille[s].", "Ma famille est gentille.",
+    "Le soleil brille.", "L'abeille est sur la feuille.", "La grenouille saute dan[s] l'eau.", "L'écureuil a une feuille.",
+    "Papi dor[t] dan[s] le fauteuil.", "Il a gagné une médaille.",
+    // V4 · Monde 9
+    "Le serpen[t] est dan[s] l'herbe.", "Il y a du sel dan[s] la mer.", "Le ver est sou[s] la terre.", "Merci pour la veste !",
+    "La belle princesse a une tresse.", "Il y a une chaussette sur l'échelle.", "Le squelette joue de la trompette.",
+    "Papi mange une omelette avec une fourchette.",
+    "Le crayon est dan[s] la trousse.", "Le voyage est joyeu[x].",
+    "La sorcière a une potion.", "La natation, c'est mon sport.", "Il a une invitation.",
+    "La statue est sur la piste.", "Le stylo est sur le cahie[r].", "L'astronaute mange de[s] spaghetti[s].",
+    "Max a pri[s] un taxi.", "Le wagon est plein.", "Alex mange un kiwi.", "Le xylophone fai[t] de la musique.",
   ];
 
   /* Phrases à trou (le mot-outil manquant) : t = phrase avec ___, r = bonne réponse */
@@ -405,6 +520,11 @@ var FILOU_DATA = (function () {
     { t: "Le roi ___ une voiture.", r: "a" },
     { t: "Le lapin ___ dan[s] le jardin.", r: "est" },
     { t: "La girafe ___ le singe.", r: "et" },
+    // V4
+    { t: "Le bateau ___ sur l'eau.", r: "est" },
+    { t: "Le lion ___ le chien.", r: "et" },
+    { t: "La fille joue ___ une bille.", r: "avec" },
+    { t: "Le serpen[t] ___ dan[s] l'herbe.", r: "est" },
   ];
 
   /* ---------- Accessoires de Filou : une collection par monde ----------
@@ -418,6 +538,8 @@ var FILOU_DATA = (function () {
     { monde: 5, nom: "Collection de la ferme" },
     { monde: 6, nom: "Collection du château" },
     { monde: 7, nom: "Collection de l'espace" },
+    { monde: 8, nom: "Collection de la mer" },
+    { monde: 9, nom: "Collection de la jungle" },
   ];
   const ACCESSOIRES = [
     { id: "fleur",    nom: "La fleur",          prix: 6,  zone: "tete", collection: 1 },
@@ -459,6 +581,16 @@ var FILOU_DATA = (function () {
     { id: "reacteur", nom: "Le réacteur", prix: 65, zone: "dos", collection: 7 },
     { id: "etoiles",  nom: "Le collier d'étoiles", prix: 45, zone: "cou", collection: 7 },
     { id: "planete",  nom: "La planète-ballon", prix: 55, zone: "patte", collection: 7 },
+    { id: "etoilemer", nom: "L'étoile de mer", prix: 45, zone: "tete", collection: 8 },
+    { id: "perles",   nom: "Le collier de perles", prix: 50, zone: "cou", collection: 8 },
+    { id: "algues",   nom: "La ceinture d'algues", prix: 45, zone: "taille", collection: 8 },
+    { id: "carapace", nom: "La carapace de tortue", prix: 65, zone: "dos", collection: 8 },
+    { id: "trident",  nom: "Le trident", prix: 60, zone: "patte", collection: 8 },
+    { id: "explorateur", nom: "Le casque d'explorateur", prix: 55, zone: "tete", collection: 9 },
+    { id: "jumelles", nom: "Les jumelles", prix: 50, zone: "cou", collection: 9 },
+    { id: "perroquet", nom: "Le perroquet", prix: 75, zone: "dos", collection: 9 },
+    { id: "liane",    nom: "La ceinture de liane", prix: 40, zone: "taille", collection: 9 },
+    { id: "banane",   nom: "La banane", prix: 40, zone: "patte", collection: 9 },
   ];
 
   /* ---------- La maison de Filou : une chambre à décorer ----------

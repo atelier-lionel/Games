@@ -2,7 +2,7 @@
 "use strict";
 
 (function () {
-  const VERSION = "V3";
+  const VERSION = "V4";
   const D = FILOU_DATA, M = FILOU_MOTEUR, N = D.NIVEAUX, MD = MAISON_DESSINS;
   /* Écriture des syllabes donnée à la voix : celle du Mac, corrigée pour la voix de Windows */
   const PRON = /Windows/.test(navigator.userAgent) ? { ...D.PRONONCE, ...D.PRONONCE_WINDOWS } : D.PRONONCE;
@@ -18,7 +18,7 @@
   const MAISON_DEPART = { mur: "mur_creme", sol: "sol_parquet", vue: "vue_jardin" };
   function etatParDefaut() {
     return {
-      version: 1, prenom: "", depart: "s", plafond: "v", maxOuvert: M.idx("s"),
+      version: 1, prenom: "", depart: "s", plafond: "", maxOuvert: M.idx("s"),
       niveaux: {}, croquettes: 0, possede: [], porte: {},
       maison: { possede: Object.values(MAISON_DEPART), place: Object.assign({}, MAISON_DEPART) },
       plafondVu: null, collectionsVues: [1],
@@ -211,7 +211,7 @@
       svg += `<path d="M${x0} ${y0} L${x} ${y}" stroke="rgba(255,255,255,.7)" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>
       <g class="noeud defi ${ouvert ? "ouvert" : "ferme"}" data-defi="${d.id}" role="button" tabindex="0" aria-label="${esc(d.nom)}">
         <g class="pierre"><path d="M${x} ${y - 50} L${x + 46} ${y - 24} L${x + 46} ${y + 24} L${x} ${y + 50} L${x - 46} ${y + 24} L${x - 46} ${y - 24} Z" fill="${ouvert ? "#FFF3C4" : "#DDE5E3"}" stroke="${ouvert ? "#C98A10" : "#B9C6C3"}" stroke-width="5" stroke-linejoin="round"/>
-        <text x="${x}" y="${y + (d.paire.join(" ").length > 3 ? 9 : 12)}" text-anchor="middle" font-size="${d.paire.join(" ").length > 3 ? 26 : 34}" font-family="Andika Filou, sans-serif" fill="${ouvert ? "#D7362C" : "#9AAAA7"}">${esc(d.paire.join(" "))}</text></g>
+        <text x="${x}" y="${y + (d.paire.join(" ").length > 3 ? 9 : 12)}" text-anchor="middle" font-size="${d.paire.join(" ").length > 5 ? 22 : d.paire.join(" ").length > 3 ? 26 : 34}" font-family="Andika Filou, sans-serif" fill="${ouvert ? "#D7362C" : "#9AAAA7"}">${esc(d.paire.join(" "))}</text></g>
         <text x="${x}" y="${y - 58}" text-anchor="middle" font-size="20" font-weight="800" font-family="Baloo Filou, sans-serif" fill="#5a3b00" stroke="#fff" stroke-width="5" paint-order="stroke">Défi</text>
         ${ouvert ? etoilesMini(nb, x, y + 66) : `<text x="${x + 34}" y="${y - 28}" font-size="24" text-anchor="middle" ${EMOJI}>🔒</text>`}
       </g>`;
@@ -289,7 +289,7 @@
       if (niv.montre) html += `<div class="groupes">${niv.montre.map(x => `<span class="rouge">${esc(x)}</span>`).join("")}</div>`;
     } else if (niv.type === "son") {
       // V3 : graphème de plusieurs lettres (ou, on…) ou lecture selon la lettre qui suit (ce, ge…)
-      const g = (niv.montre || niv.g)[0]; sonLettre = niv.g[0];
+      const g = (niv.montre || niv.g)[0]; sonLettre = (niv.montre || niv.g)[0];
       html = `<h2 class="lecon-titre">Un nouveau son</h2>
         <div class="lecon"><div><b>${esc(g)}</b><span>script</span></div><div><b class="cursive">${esc(g)}</b><span>attaché</span></div></div>
         ${(niv.montre || niv.g).length > 1 ? `<div class="groupes">${(niv.montre || niv.g).map(x => `<span class="rouge">${esc(x)}</span>`).join("")}</div>` : ""}`;
@@ -308,10 +308,11 @@
       html = `<h2 class="lecon-titre">Deux petits mots</h2><div class="lecon"><div><b>et</b><span>Léa et Rémi</span></div><div><b>est</b><span>Rémi est là</span></div></div>`;
       texte = "Deux petits mots à bien regarder : et, comme dans Léa et Rémi. Et est, comme dans Rémi est là.";
     } else if (niv.type === "defi" && niv.intro) {
-      // V3 : défis qui ne passent pas par la gorge (d/b, m/n, ou/on, on/an)
-      const [a, b] = niv.paire;
+      // V3 : défis qui ne passent pas par la gorge (d/b, m/n, ou/on, on/an) ; V4 : trois sons (p/t/c…), inversions (ra/ar…)
+      const sons = niv.inversions ? niv.inversions.flat() : niv.paire;
       html = `<h2 class="lecon-titre">Ne confonds pas !</h2>
-        <div class="lecon defi-lecon"><div><b>${esc(a)}</b><span>${esc(niv.aide[a])}</span></div><div><b>${esc(b)}</b><span>${esc(niv.aide[b])}</span></div></div>`;
+        <div class="lecon defi-lecon${niv.inversions ? " inversions" : ""}">${(niv.inversions ? niv.inversions.slice(0, 3).map(p => p.join(" · ")) : sons).map(g =>
+          `<div><b>${esc(g)}</b>${niv.aide[g] ? `<span>${esc(niv.aide[g])}</span>` : ""}</div>`).join("")}</div>`;
       texte = niv.intro;
     } else if (niv.type === "defi") {
       const [a, b] = niv.paire;
@@ -322,7 +323,7 @@
       const ea = niv.exemples[a], eb = niv.exemples[b];
       texte = `Ne confonds pas le début de ${ea} et le début de ${eb} ! Pose ta main sur ta gorge. Pour ${ea}, on souffle : rien ne bouge. Pour ${eb}, la voix chante : ça vibre sous ta main !`;
     } else {
-      const lettres = N.filter(n => n.monde === niv.monde && n.g.length).flatMap(n => n.type === "groupe" ? [n.g[0] + "…"] : [n.g[0]]);
+      const lettres = N.filter(n => n.monde === niv.monde && n.g.length).flatMap(n => n.type === "groupe" ? [n.g[0] + "…"] : [(n.montre || n.g)[0]]);
       html = `<h2 class="lecon-titre">Le gardien du monde</h2><div style="font-size:90px;line-height:1">🏰</div>
         <div class="a-lire phrase">${lettres.map(l => `<span class="rouge">${esc(l)}</span>`).join(" ")}</div>`;
       texte = "Le gardien du monde ! Montre-lui tout ce que tu sais.";
@@ -641,7 +642,23 @@
   addEventListener("click", e => { if (doigtPose) { doigtPose = false; e.stopPropagation(); e.preventDefault(); } }, true);
   bp.addEventListener("pointerdown", debutAppui);
   ["pointerup", "pointerleave", "pointercancel"].forEach(t => bp.addEventListener(t, finAppui));
-  bp.addEventListener("click", () => { if (!$("#ecran-parent").hidden) return; bulle("Pour papa : appui long sur ⚙️"); });
+  bp.addEventListener("click", () => { if (!$("#ecran-parent").hidden) return; bulle("Pour les parents : appui long sur ⚙️"); });
+
+  /* ---------- Aide en ligne (V4) : un simple toucher sur ❓, ce n'est que de la lecture ----------
+     Le texte est dans js/aide.js. La page se pose par-dessus l'écran en cours, qu'on retrouve en la fermant. */
+  function ouvrirAide() {
+    interrompre();
+    const a = $("#ecran-aide");
+    a.innerHTML = `<div class="parent-int">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>Aide · Filou lit</h1><span class="espace"></span><button class="btn" id="aide-fermer">Revenir au jeu</button></div>
+      ${FILOU_AIDE}
+      <p class="note">Filou lit ${VERSION}</p>
+    </div>`;
+    a.hidden = false; a.scrollTop = 0;
+    $("#aide-fermer").onclick = () => { a.hidden = true; a.innerHTML = ""; };
+  }
+  $("#btn-aide-accueil").onclick = ouvrirAide;
+  $("#btn-aide-carte").onclick = ouvrirAide;
 
   const libelle = n => `Monde ${n.monde} · ${n.nom || n.titre} (p. ${n.page})`;
   function optionsNiveaux(sel, avecAucun) {
@@ -786,5 +803,5 @@
   majCroquettes();
   dessinerFilous();
   montrer("accueil");
-  window.FILOU_APP = { etat: () => etat, jouerNiveau, jouerDefi: id => jouerDefi(D.DEFIS.find(d => d.id === id)), allerCarte, ouvrirMaison, version: VERSION };
+  window.FILOU_APP = { etat: () => etat, ouvrirAide, jouerNiveau, jouerDefi: id => jouerDefi(D.DEFIS.find(d => d.id === id)), allerCarte, ouvrirMaison, version: VERSION };
 })();
