@@ -21,15 +21,16 @@
       version: 1, prenom: "", depart: "s", plafond: "", maxOuvert: M.idx("s"),
       niveaux: {}, croquettes: 0, possede: [], porte: {},
       maison: { possede: Object.values(MAISON_DEPART), place: Object.assign({}, MAISON_DEPART) },
-      plafondVu: null, collectionsVues: [1],
+      plafondVu: null, collectionsVues: [1], ordreLivre: true, reprise: null,
       reglages: { voix: "", voixFilou: "", vitesse: 0.85, vitesseMots: 0.7, hauteur: 1.15, sons: true, ecoute: true },
       erreurs: {}, rates: [], lectures: [], temps: {},
     };
   }
   let etat = etatParDefaut();
   try {
-    const s = JSON.parse(localStorage.getItem(CLE));
+    let s = JSON.parse(localStorage.getItem(CLE));
     if (s && s.version === 1) {
+      s = M.migrer(s);   // sauvegarde d'avant la V4 : positions converties vers l'ordre du livre
       etat = Object.assign(etatParDefaut(), s);
       etat.reglages = Object.assign(etatParDefaut().reglages, s.reglages || {});
       const m = etat.maison || {};
@@ -45,12 +46,15 @@
     if (i > plafondIdx()) return "plafond";
     const r = etat.niveaux[N[i].id];
     if (r && r.etoiles > 0) return "fait";
-    return i === Math.min(etat.maxOuvert, plafondIdx()) ? "actuel" : "ouvert";
+    return i === niveauEnCours() ? "actuel" : "ouvert";
   }
-  const niveauActuel = () => Math.min(etat.maxOuvert, plafondIdx());
+  const niveauActuel = () => Math.min(etat.maxOuvert, plafondIdx());   // le plus loin ouvert
+  /* Niveau à jouer : le plus loin ouvert, sauf s'il en reste derrière (reprise, voir migrer dans moteur.js) */
+  const atteint = () => etat.reprise ? Math.min(M.idx(etat.reprise), etat.maxOuvert) : etat.maxOuvert;
+  const niveauEnCours = () => Math.min(atteint(), plafondIdx());
   /* Un défi s'ouvre quand le niveau « apres » est réussi (et sous le plafond) */
-  const defiOuvert = d => M.idx(d.apres) < etat.maxOuvert && M.idx(d.apres) <= plafondIdx();
-  const niveauDefi = d => Math.max(M.idx(d.apres), Math.min(etat.maxOuvert - 1, plafondIdx()));
+  const defiOuvert = d => M.idx(d.apres) < atteint() && M.idx(d.apres) <= plafondIdx();
+  const niveauDefi = d => Math.max(M.idx(d.apres), Math.min(atteint() - 1, plafondIdx()));
   /* Une collection d'accessoires s'ouvre avec le premier niveau de son monde */
   const collectionOuverte = n => { const i = N.findIndex(x => x.monde === n); return i >= 0 && i <= niveauActuel(); };
   if (etat.plafondVu === null) { etat.plafondVu = etat.plafond; sauver(); }
@@ -134,7 +138,7 @@
   }
   $("#btn-jouer").onclick = () => {
     VOIX.deverrouiller(); VOIX.contexte(); VOIX.son("pop");
-    allerCarte(N[niveauActuel()].monde, true);
+    allerCarte(N[niveauEnCours()].monde, true);
   };
 
   /* ---------- Carte des mondes ---------- */
@@ -149,7 +153,7 @@
   function allerCarte(monde, accueil) {
     interrompre();
     const nouveau = nouveautes();
-    if (nouveau) monde = N[niveauActuel()].monde;
+    if (nouveau) monde = N[niveauEnCours()].monde;
     mondeAffiche = monde || mondeAffiche;
     dessinerCarte(nouveau);
     montrer("carte");
@@ -469,8 +473,11 @@
     const niv = N[i];
     const nb = enregistrer(niv.id, points, total);
     if (nb > 0 && i + 1 < N.length) etat.maxOuvert = Math.max(etat.maxOuvert, i + 1);
+    let suivant = i + 1 < N.length ? i + 1 : null;
+    if (nb > 0 && etat.reprise === niv.id) {   // rattrapage : sauter les niveaux déjà réussis
+      suivant = M.rattraper(etat, i);
+    }
     sauver();
-    const suivant = i + 1 < N.length ? i + 1 : null;
     const peutSuivre = nb > 0 && suivant !== null && statut(suivant) !== "ferme" && statut(suivant) !== "plafond";
     const plafondAtteint = nb > 0 && suivant !== null && statut(suivant) === "plafond";
     panneauFin({
@@ -685,7 +692,7 @@
         <div class="champ"><label for="p-prenom">Prénom de l'enfant</label><input type="text" id="p-prenom" value="${esc(etat.prenom)}" placeholder="Filou dira « Coucou … ! »"></div>
         <div class="champ"><label for="p-plafond">Plafond (dernière leçon vue en classe)</label><select id="p-plafond">${optionsNiveaux(etat.plafond, true)}</select></div>
         <p class="note">Les niveaux au-delà du plafond restent fermés (🏫, panneau « Bientôt en classe »), même réussis. Avance-le au rythme de la classe : à la prochaine ouverture de la carte, Filou annonce le nouveau son.</p>
-        <div class="champ"><label for="p-depart">Point de départ</label><select id="p-depart">${optionsNiveaux(N[Math.min(etat.maxOuvert, N.length - 1)].id, false)}</select></div>
+        <div class="champ"><label for="p-depart">Point de départ</label><select id="p-depart">${optionsNiveaux(N[Math.min(atteint(), N.length - 1)].id, false)}</select></div>
         <p class="note">Le niveau choisi devient le niveau en cours : ceux d'avant sont ouverts, ceux d'après se referment. Les étoiles déjà gagnées sont gardées.</p>
         <div><button class="btn clair" id="p-appliquer-depart">Appliquer le point de départ</button></div>
       </div>
@@ -728,7 +735,7 @@
     let confDepart = false;
     $("#p-appliquer-depart").onclick = e => {
       if (!confDepart) { confDepart = true; e.target.textContent = "Confirmer ?"; setTimeout(() => { confDepart = false; e.target.textContent = "Appliquer le point de départ"; }, 4000); return; }
-      etat.depart = $("#p-depart").value; etat.maxOuvert = M.idx(etat.depart); sauver(); e.target.textContent = "Appliqué ✓"; confDepart = false;
+      etat.depart = $("#p-depart").value; etat.maxOuvert = M.idx(etat.depart); etat.reprise = null; sauver(); e.target.textContent = "Appliqué ✓"; confDepart = false;
     };
     $("#p-voix").onchange = e => { etat.reglages.voix = e.target.value; reg(); };
     $("#p-voix-filou").onchange = e => { etat.reglages.voixFilou = e.target.value; reg(); };
@@ -750,7 +757,7 @@
       if (!confRaz) { confRaz = true; e.target.textContent = "Vraiment tout effacer ?"; setTimeout(() => { confRaz = false; e.target.textContent = "Tout effacer"; }, 4000); return; }
       const reglages = etat.reglages, prenom = etat.prenom; etat = etatParDefaut(); etat.reglages = reglages; etat.prenom = prenom; etat.plafondVu = etat.plafond; sauver(); ouvrirParent();
     };
-    $("#p-fermer").onclick = () => { p.hidden = true; p.innerHTML = ""; allerCarte(N[niveauActuel()].monde); };
+    $("#p-fermer").onclick = () => { p.hidden = true; p.innerHTML = ""; allerCarte(N[niveauEnCours()].monde); };
   }
   /* Espace parent › « Écouter toutes les syllabes » : chaque syllabe que le jeu peut dire seule, avec
      l'écriture donnée à la voix du Mac (table PRONONCE). Toucher une syllabe la fait dire comme dans le jeu ;
@@ -789,7 +796,7 @@
     return [
       `FILOU LIT ${VERSION} — rapport du ${new Date().toLocaleString("fr-FR")}`,
       `Navigateur : ${navigator.userAgent}`,
-      `Niveau en cours : ${N[niveauActuel()].id} · plafond : ${etat.plafond || "aucun"} · croquettes : ${etat.croquettes} · accessoires : ${etat.possede.join(", ") || "aucun"}`,
+      `Niveau en cours : ${N[niveauEnCours()].id} · plafond : ${etat.plafond || "aucun"} · croquettes : ${etat.croquettes} · accessoires : ${etat.possede.join(", ") || "aucun"}`,
       `Maison : ${etat.maison.possede.filter(id => !Object.values(MAISON_DEPART).includes(id)).join(", ") || "rien acheté"}`,
       `Voix : ${etat.reglages.voix || "défaut"} / Filou : ${etat.reglages.voixFilou || "défaut"} · vitesses ${etat.reglages.vitesse} / mots ${etat.reglages.vitesseMots} · écoute ${etat.reglages.ecoute && VOIX.recoDispo ? "active" : "inactive"}`,
       `Confusions repérées : ${Object.entries(conf).map(([k, v]) => `${k} ×${v}`).join(", ") || "aucune"}`,

@@ -10,8 +10,8 @@ var FILOU_DATA = (function () {
     { n: 1, nom: "Le jardin des voyelles", decor: "jardin" },
     { n: 2, nom: "La forêt des syllabes", decor: "foret" },
     { n: 3, nom: "La plage des sons", decor: "plage" },
-    { n: 4, nom: "La montagne enneigée", decor: "montagne" },
-    { n: 5, nom: "La ferme", decor: "ferme" },
+    { n: 4, nom: "La ferme", decor: "ferme" },
+    { n: 5, nom: "La montagne enneigée", decor: "montagne" },
     { n: 6, nom: "Le château enchanté", decor: "chateau" },
     { n: 7, nom: "Le voyage dans l'espace", decor: "espace" },
     { n: 8, nom: "Sous la mer", decor: "mer" },
@@ -24,7 +24,8 @@ var FILOU_DATA = (function () {
      exemple : mot où l'on entend le son (dit à voix haute, jamais affiché) ;
      groupe : consonne + r ou l lues ensemble (lie = r ou l ; syllabes = exemples dits à l'intro) ;
      nom : libellé complet (espace parent) quand titre est abrégé sur la carte.
-     On ajoute toujours les niveaux À LA FIN : la progression sauvegardée repose sur leur position. */
+     L'ordre est celui du livre. La sauvegarde (maxOuvert) est une position dans cette liste : ne jamais insérer ni
+     déplacer un niveau sans convertir les sauvegardes (ORDRE_AVANT_V4 ci-dessous, migrer dans moteur.js). */
   const NIVEAUX = [
     { id: "a",  monde: 1, type: "voyelle",  g: ["a"],      titre: "a",      page: 7,  dire: "a",  exemple: "ananas" },
     { id: "i",  monde: 1, type: "voyelle",  g: ["i", "y"], titre: "i y",    page: 8,  dire: "i",  exemple: "île" },
@@ -48,26 +49,26 @@ var FILOU_DATA = (function () {
     { id: "t",  monde: 3, type: "consonne", g: ["t"],      titre: "t",      page: 28, exemple: "tomate" },
     { id: "d",  monde: 3, type: "consonne", g: ["d"],      titre: "d",      page: 29, exemple: "dé" },
     { id: "R3", monde: 3, type: "revision", g: [],         titre: "Révision", page: 30 },
-    { id: "z",  monde: 4, type: "consonne", g: ["z"],      titre: "z",      page: 40, exemple: "zéro" },
-    { id: "pr", monde: 4, type: "groupe", lie: "r", g: ["pr", "br", "tr", "dr", "cr", "gr", "fr", "vr"], titre: "pr br…",
-      nom: "pr br tr dr cr gr fr vr", page: 42, syllabes: ["pra", "bra", "tra", "cra"] },
-    { id: "pl", monde: 4, type: "groupe", lie: "l", g: ["pl", "bl", "cl", "gl", "fl", "vl"], titre: "pl bl…",
-      nom: "pl bl cl gl fl vl", page: 44, syllabes: ["pla", "bla", "cla", "fla"] },
-    { id: "R4", monde: 4, type: "revision", g: [],         titre: "Révision", page: 48 },
-    // ---- V3 : pages 32 à 38 (vues en classe avant z, mais ajoutées ici : la sauvegarde repose sur la position) ----
+    // ---- V3 : pages 32 à 38 (d'abord placées après la montagne ; à leur place du livre depuis la V4) ----
     // type son : graphème de plusieurs lettres ou lecture selon la lettre qui suit ; intro : ce que Filou dit
     // (jamais le nom des lettres) ; montre : graphèmes affichés sur la carte de présentation ;
     // syllabes: false = pas de syllabe isolée pour ce son (les exercices passent par des mots).
-    { id: "c",  monde: 5, type: "consonne", g: ["c", "qu", "k", "q"], titre: "c q k", nom: "c qu k", page: 32, exemple: "coq",
+    { id: "c",  monde: 4, type: "consonne", g: ["c", "qu", "k", "q"], titre: "c q k", nom: "c qu k", page: 32, exemple: "coq",
       montre: ["c", "qu", "k"] },
-    { id: "g",  monde: 5, type: "consonne", g: ["g", "gu"], titre: "g",   page: 33, exemple: "gâteau" },
-    { id: "ch", monde: 5, type: "consonne", g: ["ch", "h"], titre: "ch h", page: 34, exemple: "chat" },
-    { id: "j",  monde: 5, type: "consonne", g: ["j"],      titre: "j",    page: 35, exemple: "jus" },
-    { id: "les", monde: 5, type: "outil",   g: [],         titre: "les des…", nom: "les des mes tes ses", page: 36,
+    { id: "g",  monde: 4, type: "consonne", g: ["g", "gu"], titre: "g",   page: 33, exemple: "gâteau" },
+    { id: "ch", monde: 4, type: "consonne", g: ["ch", "h"], titre: "ch h", page: 34, exemple: "chat" },
+    { id: "j",  monde: 4, type: "consonne", g: ["j"],      titre: "j",    page: 35, exemple: "jus" },
+    { id: "les", monde: 4, type: "outil",   g: [],         titre: "les des…", nom: "les des mes tes ses", page: 36,
       outils: ["les", "des", "mes", "tes", "ses"],
       lecon: [["les", "les chats"], ["des", "des bulles"], ["mes", "mes amis"]],
       intro: "Des petits mots à bien regarder : les, des, mes, tes, ses. On les lit comme é, ou è. Comme dans les chats, des bulles, mes amis." },
-    { id: "R5", monde: 5, type: "revision", g: [],         titre: "Révision", page: 38 },
+    { id: "R5", monde: 4, type: "revision", g: [],         titre: "Révision", page: 38 },
+    { id: "z",  monde: 5, type: "consonne", g: ["z"],      titre: "z",      page: 40, exemple: "zéro" },
+    { id: "pr", monde: 5, type: "groupe", lie: "r", g: ["pr", "br", "tr", "dr", "cr", "gr", "fr", "vr"], titre: "pr br…",
+      nom: "pr br tr dr cr gr fr vr", page: 42, syllabes: ["pra", "bra", "tra", "cra"] },
+    { id: "pl", monde: 5, type: "groupe", lie: "l", g: ["pl", "bl", "cl", "gl", "fl", "vl"], titre: "pl bl…",
+      nom: "pl bl cl gl fl vl", page: 44, syllabes: ["pla", "bla", "cla", "fla"] },
+    { id: "R4", monde: 5, type: "revision", g: [],         titre: "Révision", page: 48 },
     // ---- V3 : pages 49 à 55 ----
     { id: "ou", monde: 6, type: "son", g: ["ou"],          titre: "ou",   page: 49, exemple: "loup",
       intro: "Deux lettres qui se tiennent, et un seul son : ou ! Comme dans loup, poule et hibou." },
@@ -139,6 +140,10 @@ var FILOU_DATA = (function () {
     { id: "R9", monde: 9, type: "revision", g: [],         titre: "Révision", page: 78 },
   ];
 
+  /* Ordre des niveaux avant la V4 « ordre du livre » (la ferme venait après la montagne). Figé : sert à relire
+     les anciennes sauvegardes, ne jamais le modifier. */
+  const ORDRE_AVANT_V4 = ["a", "i", "o", "u", "e", "é", "è", "R1", "s", "l", "r", "n", "m", "et", "R2", "f", "v", "p", "b", "t", "d", "R3", "z", "pr", "pl", "R4", "c", "g", "ch", "j", "les", "R5", "ou", "on", "an", "ils", "in", "ph", "R6", "oi", "ai", "ce", "ge", "er", "gn", "R7", "au", "eu", "ain", "ion", "ill", "ail", "R8", "ef", "elle", "y", "ti", "sp", "x", "R9"];
+
   /* Défis « Ne confonds pas » (pages de fin du manuel) : hors du chemin, ils ne bloquent rien.
      Ouverts dès que le niveau « apres » est réussi. paire : les deux lettres à distinguer. */
   const DEFIS = [
@@ -156,9 +161,9 @@ var FILOU_DATA = (function () {
     { id: "mn", paire: ["m", "n"], monde: 2, apres: "m", titre: "m n", nom: "Défi m / n", page: 91,
       aide: { m: "bouche fermée, 3 jambes", n: "dans le nez, 2 jambes" },
       intro: "Ne confonds pas le début de mamie et le début de nid ! Pour mamie, la bouche reste fermée. Pour nid, la langue touche le haut de la bouche et le son passe par le nez. Et compte les petites jambes : trois pour mamie, deux pour nid !" },
-    { id: "cg", paire: ["c", "g"], monde: 5, apres: "g", titre: "c g", nom: "Défi c / g", page: 85,
+    { id: "cg", paire: ["c", "g"], monde: 4, apres: "g", titre: "c g", nom: "Défi c / g", page: 85,
       aide: { c: "souffle", g: "vibre" }, exemples: { c: "cadeau", g: "gâteau" } },
-    { id: "chj", paire: ["ch", "j"], monde: 5, apres: "j", titre: "ch j", nom: "Défi ch / j", page: 89,
+    { id: "chj", paire: ["ch", "j"], monde: 4, apres: "j", titre: "ch j", nom: "Défi ch / j", page: 89,
       aide: { ch: "souffle", j: "vibre" }, exemples: { ch: "chat", j: "jus" } },
     { id: "ouon", paire: ["ou", "on"], monde: 6, apres: "on", titre: "ou on", nom: "Défi ou / on", page: 93,
       aide: { ou: "dans la bouche", on: "dans le nez" },
@@ -304,7 +309,7 @@ var FILOU_DATA = (function () {
     { m: "botte", e: "👢" }, { m: "patte", e: "🐾" },
     { m: "dé", e: "🎲" }, { m: "salade", e: "🥗" }, { m: "malade", e: "🤒" }, { m: "dodo", e: "😴" },
     { m: "dune", e: "🏜️" }, { m: "midi", e: "🕛" }, { m: "radar", e: "📡" },
-    // Monde 4 : z, puis consonne + r, consonne + l (c et g n'existent qu'à l'intérieur de cr, gr, cl, gl)
+    // Montagne (monde 5) : z, puis consonne + r, consonne + l (c et g n'existent qu'à l'intérieur de cr, gr, cl, gl)
     { m: "lézar[d]", e: "🦎" }, { m: "zéro", e: "0️⃣" },
     { m: "zèbre", e: "🦓" }, { m: "arbre", e: "🌳" }, { m: "bra[s]", e: "💪" }, { m: "brosse", e: "🪥" },
     { m: "brebi[s]", e: "🐑" }, { m: "trésor", e: "💰" }, { m: "vitre", e: "🪟" }, { m: "trapèze", e: "🤸" },
@@ -315,7 +320,7 @@ var FILOU_DATA = (function () {
     { m: "plume", e: "🪶" }, { m: "plui[e]", e: "🌧️" }, { m: "planète", e: "🪐" }, { m: "pla[t]", e: "🍽️" },
     { m: "blé", e: "🌾" }, { m: "sable", e: "🏖️" }, { m: "clé", e: "🔑" }, { m: "règle", e: "📏" },
     { m: "glissade", e: "🛝" }, { m: "flûte", e: "🪈" }, { m: "flamme", e: "🔥" }, { m: "trèfle", e: "🍀" },
-    // V3 · Monde 5 : c qu k, g gu, ch h, j
+    // V3 · Ferme (monde 4) : c qu k, g gu, ch h, j
     { m: "coq", e: "🐓" }, { m: "cactus", e: "🌵" }, { m: "carotte", e: "🥕" }, { m: "école", e: "🏫" },
     { m: "koala", e: "🐨" }, { m: "kimono", e: "👘" }, { m: "coli[s]", e: "📦" }, { m: "tacos", e: "🌮" },
     { m: "sac", e: "👜" }, { m: "lac", e: "🏞️" }, { m: "coco", e: "🥥" }, { m: "cabane", e: "🛖" },
@@ -432,7 +437,7 @@ var FILOU_DATA = (function () {
     "Il y a du sucre.", "L'ogre a une cravate.", "Le lièvre est triste.",
     "Il a une plume.", "La plui[e] est sur la vitre.", "Papi a une clé.", "Léa a une flûte.", "Le crabe est sur le sable.",
     "Il a un pla[t] de frite[s].", "Le blé est là.", "Clara a une règle.", "Flora a vu la planète.",
-    // V3 · Monde 5
+    // V3 · Ferme (monde 4)
     "Le coq est sur le mur.", "Rémi a un sac.", "Léa a une carotte.", "Le koala dor[t].", "Il y a un lac.",
     "Zoé a une piqûre.", "Le coli[s] est là.", "La cabane est sur l'arbre.", "Papi a un cactus.",
     "La guêpe a piqué Léa.", "Papi a une guitare.", "Mila a une bague.", "La vague est sur le sable.", "Gaspar[d] va à la gare.",
@@ -441,6 +446,7 @@ var FILOU_DATA = (function () {
     "Julie a du ju[s].", "Jade a un pyjama.", "Le judo, c'est joli.", "Jule[s] a une jupe rose.",
     "Léa a vu le[s] chèvre[s].", "Papi a de[s] carotte[s].", "Rémi a lu me[s] livre[s].", "Le[s] vache[s] dorme[nt].",
     "Il a vu de[s] cha[ts].", "Mila a mis se[s] bague[s].", "Tu as lu te[s] livre[s] ?",
+    "Papi a vu me[s] botte[s].", "Tu as vu te[s] botte[s] ?",
     // V3 · Monde 6
     "Le lou[p] a vu la poule.", "Le hibou dor[t] sur le mur.", "Il a une loupe.", "Le nounour[s] est sur le li[t].",
     "La mouche est sur la soupe.", "Nous avon[s] une poupée.", "Vous ave[z] un ours ?",
@@ -511,6 +517,7 @@ var FILOU_DATA = (function () {
     { t: "Papi a ___ carotte[s].", r: "des" },
     { t: "Rémi a lu ___ livre[s].", r: "mes" },
     { t: "Il a vu ___ cha[ts].", r: "les" },
+    { t: "Papi a vu ___ botte[s].", r: "mes" },
     { t: "___ vache[s] dorme[nt].", r: "les" },
     { t: "Mila a ___ bague[s].", r: "des" },
     { t: "___ joue[nt] avec le ballon.", r: "ils" },
@@ -534,8 +541,8 @@ var FILOU_DATA = (function () {
     { monde: 1, nom: "Collection du jardin" },
     { monde: 2, nom: "Collection de la forêt" },
     { monde: 3, nom: "Collection de la plage" },
-    { monde: 4, nom: "Collection de la montagne" },
-    { monde: 5, nom: "Collection de la ferme" },
+    { monde: 4, nom: "Collection de la ferme" },
+    { monde: 5, nom: "Collection de la montagne" },
     { monde: 6, nom: "Collection du château" },
     { monde: 7, nom: "Collection de l'espace" },
     { monde: 8, nom: "Collection de la mer" },
@@ -561,16 +568,16 @@ var FILOU_DATA = (function () {
     { id: "coquillages", nom: "Le collier de coquillages", prix: 35, zone: "cou", collection: 3 },
     { id: "bouee",    nom: "La bouée canard",   prix: 40, zone: "taille", collection: 3 },
     { id: "plongee",  nom: "Le masque de plongée", prix: 45, zone: "yeux", collection: 3 },
-    { id: "grelot",   nom: "Le collier à grelot", prix: 30, zone: "cou", collection: 4 },
-    { id: "pompon",   nom: "Le bonnet à pompon", prix: 35, zone: "tete", collection: 4 },
-    { id: "oreilles", nom: "Le cache-oreilles", prix: 40, zone: "tete", collection: 4 },
-    { id: "ski",      nom: "Le masque de ski",  prix: 45, zone: "yeux", collection: 4 },
-    { id: "luge",     nom: "La luge",           prix: 60, zone: "patte", collection: 4 },
-    { id: "bandana",  nom: "Le bandana",        prix: 30, zone: "cou",  collection: 5 },
-    { id: "casquette", nom: "La casquette",     prix: 35, zone: "tete", collection: 5 },
-    { id: "tournesol", nom: "Le tournesol",     prix: 35, zone: "tete", collection: 5 },
-    { id: "clochette", nom: "La clochette de vache", prix: 40, zone: "cou", collection: 5 },
-    { id: "oeufs",    nom: "Le panier d'œufs",  prix: 45, zone: "patte", collection: 5 },
+    { id: "grelot",   nom: "Le collier à grelot", prix: 30, zone: "cou", collection: 5 },
+    { id: "pompon",   nom: "Le bonnet à pompon", prix: 35, zone: "tete", collection: 5 },
+    { id: "oreilles", nom: "Le cache-oreilles", prix: 40, zone: "tete", collection: 5 },
+    { id: "ski",      nom: "Le masque de ski",  prix: 45, zone: "yeux", collection: 5 },
+    { id: "luge",     nom: "La luge",           prix: 60, zone: "patte", collection: 5 },
+    { id: "bandana",  nom: "Le bandana",        prix: 30, zone: "cou",  collection: 4 },
+    { id: "casquette", nom: "La casquette",     prix: 35, zone: "tete", collection: 4 },
+    { id: "tournesol", nom: "Le tournesol",     prix: 35, zone: "tete", collection: 4 },
+    { id: "clochette", nom: "La clochette de vache", prix: 40, zone: "cou", collection: 4 },
+    { id: "oeufs",    nom: "Le panier d'œufs",  prix: 45, zone: "patte", collection: 4 },
     { id: "heaume",   nom: "Le casque de chevalier", prix: 45, zone: "tete", collection: 6 },
     { id: "hennin",   nom: "Le chapeau de princesse", prix: 45, zone: "tete", collection: 6 },
     { id: "epee",     nom: "L'épée en bois",    prix: 40, zone: "patte", collection: 6 },
@@ -745,7 +752,7 @@ var FILOU_DATA = (function () {
     },
   };
 
-  return { MONDES, NIVEAUX, DEFIS, PRONONCE, PRONONCE_WINDOWS, INDICES, OUTILS, MOTS, MOTS_SANS_IMAGE, PHRASES, TROUS,
+  return { MONDES, NIVEAUX, ORDRE_AVANT_V4, DEFIS, PRONONCE, PRONONCE_WINDOWS, INDICES, OUTILS, MOTS, MOTS_SANS_IMAGE, PHRASES, TROUS,
     COLLECTIONS, ACCESSOIRES, RAYONS, TYPES_MAISON, MAISON, FILOU };
 })();
 

@@ -597,6 +597,41 @@ var FILOU_MOTEUR = (function () {
     return mieux;
   }
 
+  /* ---------- Sauvegardes d'avant la V4 ----------
+     La ferme (c, g, ch, j, les) a pris sa place du livre, avant la montagne (z, pr, pl). maxOuvert est une position :
+     on la convertit une seule fois (marque ordreLivre). Aucun niveau ouvert ne se referme ; étoiles, croquettes et
+     accessoires sont rangés par nom et ne bougent pas.
+     reprise : niveau à faire quand il en reste derrière maxOuvert (enfant arrêté dans la ferme ou la montagne). */
+  function migrer(s) {
+    if (s.ordreLivre) return s;
+    const O = D.ORDRE_AVANT_V4, fait = id => ((s.niveaux || {})[id] || {}).etoiles > 0;
+    const plusLoin = fin => Math.max(...O.slice(0, fin + 1).map(idx));   // le plus loin, dans l'ordre du livre
+    const max = Math.max(0, Math.min(s.maxOuvert ?? O.indexOf("s"), O.length - 1));
+    const r = { ...s, ordreLivre: true, reprise: null, maxOuvert: plusLoin(max) };
+    if (max >= O.indexOf("z") && max <= O.indexOf("R5")) r.reprise = prochain(r, idx("c") - 1);
+    else if (fait(N[r.maxOuvert].id) && r.maxOuvert + 1 < N.length) r.maxOuvert++;   // version précédente finie : la suite s'ouvre
+    if (s.plafond && O.includes(s.plafond)) {
+      const loin = plusLoin(Math.min(max, O.indexOf(s.plafond)));
+      if (loin > idx(s.plafond)) { r.plafond = N[loin].id; if (s.plafondVu === s.plafond) r.plafondVu = r.plafond; }
+    }
+    r.collectionsVues = (s.collectionsVues || [1]).map(m => m === 4 ? 5 : m === 5 ? 4 : m);   // mondes 4 et 5 échangés
+    return r;
+  }
+  /* Premier niveau pas encore réussi après la position i, s'il est avant maxOuvert ; sinon null */
+  function prochain(etat, i) {
+    const n = N.slice(0, etat.maxOuvert).find((x, k) => k > i && !((etat.niveaux || {})[x.id] || {}).etoiles);
+    return n ? n.id : null;
+  }
+  /* Niveau i réussi pendant le rattrapage : passe au suivant pas encore réussi ; à la fin du rattrapage,
+     si le plus loin ouvert est déjà réussi, la suite s'ouvre. Renvoie la position du niveau à jouer. */
+  function rattraper(etat, i) {
+    etat.reprise = prochain(etat, i);
+    if (etat.reprise) return idx(etat.reprise);
+    const dernier = (etat.niveaux || {})[N[etat.maxOuvert].id];
+    if (dernier && dernier.etoiles > 0 && etat.maxOuvert + 1 < N.length) etat.maxOuvert++;
+    return etat.maxOuvert;
+  }
+
   /* ---------- Score ---------- */
   function etoiles(points, total) {
     const r = total ? points / total : 0;
@@ -608,7 +643,7 @@ var FILOU_MOTEUR = (function () {
     voyellesConnues, consonnesConnues, groupesConnus, MOTS, MOTS_VOIX, PHRASES, TROUS, DICTEE, genererNiveau,
     genererDefi, graine, melange, pioche, cle, distance, jugerLecture, progressionLecture, etoiles, NOM_VOYELLE,
     VOYELLES, VOYELLES_SYLLABE, VOYELLES_COMPLEXES, CONSONNES, GROUPES, PAIRES, positionPaire, positionSuite, toutesSyllabes,
-    decouper, syllabesConnues, niveauDe,
+    decouper, syllabesConnues, niveauDe, migrer, rattraper,
   };
 })();
 
