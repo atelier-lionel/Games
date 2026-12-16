@@ -59,21 +59,19 @@ var FILOU_MOTEUR = (function () {
     const x = s[j + 1];
     return x === undefined || /\s/.test(x) || (!EST_VOYELLE.test(x) && !"nmh".includes(x));
   }
-  /* « e » suivi de deux consonnes (ou d'une consonne finale) se lit è : sel, terre, les… sauf devant un groupe (re-pli, se-cret),
-     devant un son nasal (en, em : dent) ou devant ch, ph, gn, qu suivi d'une voyelle (re-quin) */
-  function eLuE(s) {
-    for (let i = 0; i < s.length; i++) {
-      if (s[i] !== "e") continue;
-      const a = s[i + 1], b = s[i + 2];
-      if (!a || /\s/.test(a) || EST_VOYELLE.test(a)) continue;
-      if (nasal(s, i + 1)) continue;
-      if (["ch", "ph", "gn", "qu"].includes(a + b) && EST_VOYELLE.test(s[i + 3] || "")) continue;
-      if (b === undefined || /\s/.test(b)) return true;
-      if (EST_VOYELLE.test(b)) continue;
-      if (groupeEn(s, i + 1)) continue;
-      return true;
-    }
-    return false;
+  /* « e » en position i suivi de deux consonnes (ou d'une consonne finale) se lit è : sel, terre… sauf devant un groupe
+     (re-pli, se-cret), devant un son nasal (en, em : dent) ou devant ch, ph, gn, qu suivi d'une voyelle (re-quin).
+     Renvoie null (e normal), "è2" (consonne doublée : belle, terre, leçon p. 73) ou "è1" (mer, veste, leçon p. 72). */
+  function eLuE(s, i) {
+    if (s[i] !== "e") return null;
+    const a = s[i + 1], b = s[i + 2];
+    if (!a || /\s/.test(a) || EST_VOYELLE.test(a)) return null;
+    if (nasal(s, i + 1)) return null;
+    if (["ch", "ph", "gn", "qu"].includes(a + b) && EST_VOYELLE.test(s[i + 3] || "")) return null;
+    if (b === undefined || /\s/.test(b)) return "è1";
+    if (EST_VOYELLE.test(b)) return null;
+    if (groupeEn(s, i + 1)) return null;
+    return a === b ? "è2" : "è1";
   }
 
   /* Découpe un mot en graphèmes (V3). Chaque morceau : g = graphème (« ch », « ou », « br », « ce »…),
@@ -89,7 +87,8 @@ var FILOU_MOTEUR = (function () {
       if (!muette) { s += minus(c); pos.push(k); }
     }
     const res = [];
-    const prend = (i, n, g, niveau, raison) => res.push({ g, niveau, raison, debut: pos[i], fin: pos[i + n - 1] + 1 });
+    // niveau inconnu (graphème d'aucune leçon) : refusé
+    const prend = (i, n, g, niveau, raison) => res.push({ g, niveau: niveau ?? Infinity, raison: raison || (niveau === undefined ? g : undefined), debut: pos[i], fin: pos[i + n - 1] + 1 });
     for (let i = 0; i < s.length;) {
       const c = s[i], deux = s.slice(i, i + 2), apres = s[i + 1] || "";
       let n = 1;
@@ -98,21 +97,34 @@ var FILOU_MOTEUR = (function () {
       else if (["ch", "ph", "gn", "qu"].includes(deux)) { n = 2; prend(i, n, deux, NIVEAU_GRAPHEME[deux]); }
       else if (deux === "gu" && AVANT_DOUX.test(s[i + 2] || "")) { n = 2; prend(i, n, "gu", NIVEAU_GRAPHEME.gu); }
       else if (c === "c" || c === "g") { const g = AVANT_DOUX.test(apres) ? c + "e" : c; prend(i, n, g, niveauDe(g)); }
-      else if (s.slice(i, i + 3) === "eau") { n = 3; prend(i, n, "eau", Infinity, "eau"); }
-      else if (deux === "au" || deux === "eu") { n = 2; prend(i, n, deux, Infinity, deux); }
-      else if (c === "œ") { n = apres === "u" ? 2 : 1; prend(i, n, "œu", Infinity, "œu"); }
-      else if (["ay", "ey", "oy", "uy"].includes(deux)) { n = 2; prend(i, n, deux, Infinity, "y entre deux voyelles"); }
+      // V4 : ti qui se lit si (potion, natation), sauf après s ou x (question)
+      else if (deux === "ti" && s.slice(i + 2, i + 4) === "on" && !"sx".includes(s[i - 1] || "")) { n = 2; prend(i, n, "ti", niveauDe("ti")); }
+      // V4 : ail eil euil ouil, en fin de mot ou suivis d'un second l (soleil, abeille, feuille, grenouille)
+      else if (["ai", "ei"].includes(deux) && s[i + 2] === "l" && (s[i + 3] === "l" || !s[i + 3])) { n = s[i + 3] === "l" ? 4 : 3; prend(i, n, deux + "l", niveauDe(deux + "l")); }
+      else if (["euil", "ouil"].includes(s.slice(i, i + 4)) && (s[i + 4] === "l" || !s[i + 4])) { n = s[i + 4] === "l" ? 5 : 4; const g = s.slice(i, i + 4); prend(i, n, g, niveauDe(g)); }
+      else if (s.slice(i, i + 3) === "eau") { n = 3; prend(i, n, "eau", niveauDe("eau")); }
+      else if (deux === "au" || deux === "eu") { n = 2; prend(i, n, deux, niveauDe(deux)); }
+      else if (c === "œ") { if (apres === "u") { n = 2; prend(i, n, "œu", niveauDe("œu")); } else prend(i, n, "œ", Infinity, "œ"); }
+      // V4 : y entre deux voyelles compte pour deux i (crayon, voyage, tuyau)
+      else if (["ay", "ey", "oy", "uy"].includes(deux)) {
+        n = 2;
+        if (EST_VOYELLE.test(s[i + 2] || "")) prend(i, n, deux, niveauDe(deux));
+        else prend(i, n, deux, Infinity, "y après une voyelle");
+      }
       else if (deux === "oi") {
         if (nasal(s, i + 2)) { n = 3; prend(i, n, "oin", NIVEAU_GRAPHEME.oin); }
         else { n = 2; prend(i, n, "oi", NIVEAU_GRAPHEME.oi); }
       }
       else if (deux === "ou") { n = 2; prend(i, n, "ou", NIVEAU_GRAPHEME.ou); }
       else if (deux === "ai" || deux === "ei") {
-        if (nasal(s, i + 2)) { n = 3; prend(i, n, deux + "n", Infinity, "ain ein"); }
-        else if (s[i + 2] === "l" && (s[i + 3] === "l" || s[i + 3] === undefined)) { n = 3; prend(i, n, deux + "l", Infinity, "ail eil"); }
+        if (nasal(s, i + 2)) { n = 3; prend(i, n, deux + "n", niveauDe(deux + "n")); }
         else { n = 2; prend(i, n, deux, NIVEAU_GRAPHEME[deux]); }
       }
-      else if (c === "i" && /[aeo]/.test(apres) && (s.slice(i + 1, i + 3) === "eu" || nasal(s, i + 2))) { n = 3; prend(i, n, s.slice(i, i + 3), Infinity, "ion ian ien ieu"); }
+      else if (c === "i" && /[aeo]/.test(apres) && (s.slice(i + 1, i + 3) === "eu" || nasal(s, i + 2))) {
+        n = 3; const g = s.slice(i, i + 3).replace(/m$/, "n"); prend(i, n, g, niveauDe(g));
+      }
+      // V4 : ill après une consonne (fille, bille) ; « ville », « mille »… se lisent il (ILL_LU_IL)
+      else if (c === "i" && s.slice(i + 1, i + 3) === "ll" && !ILL_LU_IL.has(s)) { n = 3; prend(i, n, "ill", niveauDe("ill")); }
       else if (deux === "ia" || deux === "io") { n = 2; prend(i, n, deux, NIVEAU_GRAPHEME[deux]); }
       else if ("aeoiuy".includes(c) && nasal(s, i + 1)) {
         n = 2;
@@ -121,6 +133,12 @@ var FILOU_MOTEUR = (function () {
         else { const gm = s[i + 1] === "m" ? c + "m" : g; prend(i, n, gm, NIVEAU_GRAPHEME[gm]); }
       }
       else if (c === "e" && i === s.length - 1 && /^\[(r|z|t|rs|ts)\]/.test(minus(mot.slice(pos[i] + 1)))) prend(i, n, "er", NIVEAU_GRAPHEME.er);
+      // V4 : e qui se lit è (mer, belle) ; le morceau va jusqu'à la consonne (doublée) qui suit : « el », « ell »
+      else if (eLuE(s, i)) {
+        const g = eLuE(s, i); n = g === "è2" ? 3 : 2;
+        const lettre = niveauDe(s[i + 1]);   // la consonne prise avec le e doit être connue (x, w : leçon x)
+        prend(i, n, g, lettre === undefined || niveauDe(g) === undefined ? undefined : Math.max(niveauDe(g), lettre));
+      }
       else if (c in NIVEAU_LETTRE) prend(i, n, c, NIVEAU_LETTRE[c]);
       else prend(i, n, c, Infinity, "lettre " + c);
       i += n;
@@ -132,13 +150,10 @@ var FILOU_MOTEUR = (function () {
   function niveauMot(mot) {
     const outil = D.OUTILS[minus(brut(mot))];
     if (outil !== undefined) return { niveau: idx(outil), raisons: [] };
-    const s = minus(sansMuettes(mot));
     const morceaux = decouper(mot);
     const raisons = morceaux.filter(m => m.raison).map(m => m.raison);
     let niveau = -1;
     for (const m of morceaux) if (!m.raison) niveau = Math.max(niveau, m.niveau);
-    if (/ill/.test(s) && !ILL_LU_IL.has(s)) raisons.push("ill");
-    if (eLuE(s)) raisons.push("e qui se lit è");
     return { niveau: raisons.length ? Infinity : niveau, raisons };
   }
 
@@ -156,8 +171,11 @@ var FILOU_MOTEUR = (function () {
     return { niveau, raisons };
   }
   /* Le texte contient-il un des graphèmes (ou mots-outils) travaillés ? */
+  // V4 : les leçons « texte » (sp st sc) ne créent pas de graphème : on cherche les lettres dans le mot écrit
+  const TEXTE = new Set(N.filter(n => n.texte).flatMap(n => n.g));
   const contient = (texte, graphemes) => motsDe(texte).some(m =>
-    graphemes.includes(minus(brut(m))) || decouper(m).some(x => graphemes.includes(x.g)));
+    graphemes.includes(minus(brut(m))) || decouper(m).some(x => graphemes.includes(x.g))
+    || (!(minus(brut(m)) in D.OUTILS) && graphemes.some(g => TEXTE.has(g) && minus(sansMuettes(m)).includes(g))));
 
   /* ---------- Banque de contenu indexée ---------- */
   const MOTS = D.MOTS.map(o => ({ ...o, niveau: niveauMot(o.m).niveau }));
@@ -344,49 +362,62 @@ var FILOU_MOTEUR = (function () {
     }
     return t.length === 1 ? t[0] : null;
   }
-  /* Syllabes simples (sans groupe) qui contiennent a, sans l'autre son de la paire */
+  /* V4 : inversions (ra / ar). La suite de lettres, lettre par lettre (pas dans un groupe ni un graphème),
+     présente une seule fois dans le mot, et pas l'autre sens : { g, debut, fin } ou null */
+  function positionSuite(m, paire) {
+    const ms = decouper(m), t = [];
+    for (let k = 0; k + 1 < ms.length; k++) {
+      const s2 = ms[k].g + ms[k + 1].g;
+      if (ms[k].g.length === 1 && ms[k + 1].g.length === 1 && paire.includes(s2)) t.push({ g: s2, debut: ms[k].debut, fin: ms[k + 1].fin });
+    }
+    return t.length === 1 ? t[0] : null;
+  }
+  /* Syllabes simples (sans groupe) qui contiennent a, sans les autres sons de la paire (2 ou 3 sons) */
   // (par les graphèmes : « ci » ne contient pas le c dur du défi c/g)
-  const sylPaire = (L, a, b) => syllabesConnues(L).filter(x => {
+  const sylPaire = (L, a, paire) => syllabesConnues(L).filter(x => {
     if (estGroupe(x.u)) return false;
     const gs = decouper(x.s).map(t => t.g);
-    return gs.includes(a) && !gs.includes(b);
+    return gs.includes(a) && !paire.some(b => b !== a && gs.includes(b));
   });
-  function exConfusionEntends(L, paire, deja) {
-    const mots = MOTS.filter(o => o.niveau <= L && positionPaire(o.m, paire) && !deja.has("ce:" + o.m));
-    if (!mots.length || hasard() < 0.4) {
-      const cible = pioche(paire), autre = paire.find(y => y !== cible);
-      const syl = piocheS(sylPaire(L, cible, autre));
+  /* pos : positionPaire (sons) ou positionSuite (inversions, sans syllabe dite seule) */
+  function exConfusionEntends(L, paire, deja, pos = positionPaire) {
+    const mots = MOTS.filter(o => o.niveau <= L && pos(o.m, paire) && !deja.has("ce:" + o.m));
+    if (pos === positionPaire && (!mots.length || hasard() < 0.4)) {
+      const cible = pioche(paire);
+      const syl = piocheS(sylPaire(L, cible, paire));
       if (syl) return { jeu: "confusion", mode: "entends", paire, cible, dire: syl, syllabe: true, options: paire.slice() };
-      if (!mots.length) return null;
     }
+    if (!mots.length) return null;
     const o = pioche(mots); deja.add("ce:" + o.m);
-    return { jeu: "confusion", mode: "entends", paire, cible: positionPaire(o.m, paire).g, dire: brut(o.m), image: o.e, options: paire.slice() };
+    return { jeu: "confusion", mode: "entends", paire, cible: pos(o.m, paire).g, dire: brut(o.m), image: o.e, options: paire.slice() };
   }
-  function exConfusionComplete(L, paire, deja) {
-    const mots = MOTS.filter(o => o.niveau <= L && positionPaire(o.m, paire));
+  function exConfusionComplete(L, paire, deja, pos = positionPaire) {
+    const mots = MOTS.filter(o => o.niveau <= L && pos(o.m, paire));
     if (!mots.length) return null;
     const libres = mots.filter(o => !deja.has("cc:" + o.m));
     // autant de l'un que de l'autre : on choisit d'abord le son
     const g = pioche(paire);
     const pool = (libres.length ? libres : mots);
-    const avec = pool.filter(o => positionPaire(o.m, paire).g === g);
+    const avec = pool.filter(o => pos(o.m, paire).g === g);
     const o = pioche(avec.length ? avec : pool); deja.add("cc:" + o.m);
-    const t = positionPaire(o.m, paire);
+    const t = pos(o.m, paire);
     return { jeu: "confusion", mode: "complete", paire, cible: t.g, mot: o.m, trou: t.debut, long: t.fin - t.debut, image: o.e, options: paire.slice() };
   }
-  /* Trouve la syllabe, avec la syllabe jumelle de l'autre son (« fo » et « vo ») parmi les choix */
+  /* Trouve la syllabe, avec la syllabe jumelle de chaque autre son (« fo » et « vo » ; « pa », « ta », « ca ») parmi les choix */
   function exDefiSyllabe(L, paire) {
     const toutes = syllabesConnues(L).filter(x => !estGroupe(x.u));
     for (let k = 0; k < 30; k++) {
-      const a = pioche(paire), b = paire.find(y => y !== a);
-      const pool = sylPaire(L, a, b); if (!pool.length) continue;
+      const a = pioche(paire);
+      const pool = sylPaire(L, a, paire); if (!pool.length) continue;
       const x = pioche(pool);
-      const jumelle = x.u === a ? b + x.v : x.u + b;
-      if (!sylPaire(L, b, a).some(y => y.s === jumelle)) continue;
-      const opts = [x.s, jumelle];
-      const reste = toutes.filter(y => !opts.some(o => son(o) === son(y.s)));
-      if (!reste.length) continue;
-      opts.push(pioche(reste).s);
+      const jumelles = paire.filter(b => b !== a).map(b => x.u === a ? b + x.v : x.u + b);
+      if (!jumelles.every((j, n) => sylPaire(L, paire.filter(b => b !== a)[n], paire).some(y => y.s === j))) continue;
+      const opts = [x.s, ...jumelles];
+      if (opts.length < 3) {
+        const reste = toutes.filter(y => !opts.some(o => son(o) === son(y.s)));
+        if (!reste.length) continue;
+        opts.push(pioche(reste).s);
+      }
       return { jeu: "trouveSyllabe", cible: x.s, dire: x.s, options: melange(opts) };
     }
     return null;
@@ -443,8 +474,19 @@ var FILOU_MOTEUR = (function () {
   }
   /* Défi « Ne confonds pas » : L = niveau atteint par l'enfant (le contenu ne le dépasse jamais) */
   function genererDefi(defi, L) {
-    const deja = new Set(), p = defi.paire, exos = [];
+    const deja = new Set(), exos = [];
     const etapes = ["entends", "complete", "syllabe", "entends", "complete", "entends", "syllabe", "complete"];
+    if (defi.inversions) {
+      // V4 : chaque exercice tire une paire (ra / ar, or / ro…) qui a des mots pour ses deux sens
+      const paires = defi.inversions.filter(p => p.every(x => MOTS.some(o => o.niveau <= L && positionSuite(o.m, p) && positionSuite(o.m, p).g === x)));
+      for (let k = 0; k < 40 && exos.length < 8 && paires.length; k++) {
+        const p = pioche(paires);
+        const ex = k % 2 ? exConfusionComplete(L, p, deja, positionSuite) : exConfusionEntends(L, p, deja, positionSuite);
+        if (ex) { ex.aide = defi.aide; exos.push(ex); }
+      }
+      return espacer(exos);
+    }
+    const p = defi.paire;
     for (const e of etapes) {
       let ex = null;
       if (e === "entends") ex = exConfusionEntends(L, p, deja);
@@ -555,6 +597,41 @@ var FILOU_MOTEUR = (function () {
     return mieux;
   }
 
+  /* ---------- Sauvegardes d'avant la V4 ----------
+     La ferme (c, g, ch, j, les) a pris sa place du livre, avant la montagne (z, pr, pl). maxOuvert est une position :
+     on la convertit une seule fois (marque ordreLivre). Aucun niveau ouvert ne se referme ; étoiles, croquettes et
+     accessoires sont rangés par nom et ne bougent pas.
+     reprise : niveau à faire quand il en reste derrière maxOuvert (enfant arrêté dans la ferme ou la montagne). */
+  function migrer(s) {
+    if (s.ordreLivre) return s;
+    const O = D.ORDRE_AVANT_V4, fait = id => ((s.niveaux || {})[id] || {}).etoiles > 0;
+    const plusLoin = fin => Math.max(...O.slice(0, fin + 1).map(idx));   // le plus loin, dans l'ordre du livre
+    const max = Math.max(0, Math.min(s.maxOuvert ?? O.indexOf("s"), O.length - 1));
+    const r = { ...s, ordreLivre: true, reprise: null, maxOuvert: plusLoin(max) };
+    if (max >= O.indexOf("z") && max <= O.indexOf("R5")) r.reprise = prochain(r, idx("c") - 1);
+    else if (fait(N[r.maxOuvert].id) && r.maxOuvert + 1 < N.length) r.maxOuvert++;   // version précédente finie : la suite s'ouvre
+    if (s.plafond && O.includes(s.plafond)) {
+      const loin = plusLoin(Math.min(max, O.indexOf(s.plafond)));
+      if (loin > idx(s.plafond)) { r.plafond = N[loin].id; if (s.plafondVu === s.plafond) r.plafondVu = r.plafond; }
+    }
+    r.collectionsVues = (s.collectionsVues || [1]).map(m => m === 4 ? 5 : m === 5 ? 4 : m);   // mondes 4 et 5 échangés
+    return r;
+  }
+  /* Premier niveau pas encore réussi après la position i, s'il est avant maxOuvert ; sinon null */
+  function prochain(etat, i) {
+    const n = N.slice(0, etat.maxOuvert).find((x, k) => k > i && !((etat.niveaux || {})[x.id] || {}).etoiles);
+    return n ? n.id : null;
+  }
+  /* Niveau i réussi pendant le rattrapage : passe au suivant pas encore réussi ; à la fin du rattrapage,
+     si le plus loin ouvert est déjà réussi, la suite s'ouvre. Renvoie la position du niveau à jouer. */
+  function rattraper(etat, i) {
+    etat.reprise = prochain(etat, i);
+    if (etat.reprise) return idx(etat.reprise);
+    const dernier = (etat.niveaux || {})[N[etat.maxOuvert].id];
+    if (dernier && dernier.etoiles > 0 && etat.maxOuvert + 1 < N.length) etat.maxOuvert++;
+    return etat.maxOuvert;
+  }
+
   /* ---------- Score ---------- */
   function etoiles(points, total) {
     const r = total ? points / total : 0;
@@ -565,8 +642,8 @@ var FILOU_MOTEUR = (function () {
     NIVEAUX: N, idx, niveauMot, niveauTexte, motsDe, sansMuettes, brut, contient, lettresConnues,
     voyellesConnues, consonnesConnues, groupesConnus, MOTS, MOTS_VOIX, PHRASES, TROUS, DICTEE, genererNiveau,
     genererDefi, graine, melange, pioche, cle, distance, jugerLecture, progressionLecture, etoiles, NOM_VOYELLE,
-    VOYELLES, VOYELLES_SYLLABE, VOYELLES_COMPLEXES, CONSONNES, GROUPES, PAIRES, positionPaire, toutesSyllabes,
-    decouper, syllabesConnues, niveauDe,
+    VOYELLES, VOYELLES_SYLLABE, VOYELLES_COMPLEXES, CONSONNES, GROUPES, PAIRES, positionPaire, positionSuite, toutesSyllabes,
+    decouper, syllabesConnues, niveauDe, migrer, rattraper,
   };
 })();
 

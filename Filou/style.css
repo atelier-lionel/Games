@@ -363,3 +363,14 @@ button:focus-visible, [role="button"]:focus-visible { outline: 4px solid var(--o
 /* V3 : présentation des petits mots (les des mes…) et des défis à texte */
 .lecon.petits-mots b { font-size: clamp(60px, 9vw, 110px); }
 .defi-lecon span { max-width: 220px; text-align: center; }
+
+/* Aide en ligne (V4) : bouton ❓ sur l'accueil et la carte, page de lecture pour les parents */
+.btn-aide-accueil { position: absolute; z-index: 3; top: max(12px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); }
+.parent .bloc p { margin: 0; line-height: 1.45; }
+.aide-liste { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.parent details { border-top: 1px solid #EDF2F1; padding: 8px 0; }
+.parent summary { font-weight: 600; cursor: pointer; color: var(--sarcelle); }
+.parent details p { margin-top: 6px; }
+/* V4 : défi des inversions (ra · ar, or · ro…) : trois couples, plus petits */
+.defi-lecon.inversions { flex-wrap: wrap; justify-content: center; }
+.defi-lecon.inversions b { font-size: clamp(48px, 7vw, 72px); white-space: nowrap; }

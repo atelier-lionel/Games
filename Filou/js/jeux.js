@@ -136,7 +136,7 @@ var JEUX = (function () {
         VOIX.son("pop");
         pris = pris.slice(0, k); pris[k] = b.dataset.t;
         cases.forEach((c, i) => {
-          if (i < pris.length) { c.innerHTML = i === n - 1 ? esc(pris[i]) : enHTML(pris[i], ui.focus); c.className = "case pleine"; }
+          if (i < pris.length) { c.textContent = pris[i]; c.className = "case pleine"; }
           else { c.textContent = ""; c.className = "case" + (i === pris.length ? " prochaine" : ""); }
         });
         if (pris.length < n) return;
@@ -147,7 +147,7 @@ var JEUX = (function () {
         essais++; ui.noterErreur(faite);
         cases.forEach(c => c.classList.add("faux"));
         if (essais >= 2) {
-          ex.morceaux.forEach((m, i) => { cases[i].innerHTML = i === n - 1 ? esc(m) : enHTML(m, ui.focus); cases[i].className = "case pleine"; });
+          ex.morceaux.forEach((m, i) => { cases[i].textContent = m; cases[i].className = "case pleine"; });
           await ui.solution(() => dire());
           res(0); return;
         }
@@ -160,9 +160,10 @@ var JEUX = (function () {
     });
   }
 
-  /* ---------- 5. Lis et trouve l'image ---------- */
+  /* ---------- 5. Lis et trouve l'image ----------
+     Sans rouge : le son du niveau mis en avant suffirait à trouver l'image sans lire le mot. Les muettes restent grises. */
   async function lisTrouve(ex, ui) {
-    ui.table.innerHTML = `<div class="a-lire">${enHTML(ex.mot, ui.focus)}</div>
+    ui.table.innerHTML = `<div class="a-lire">${enHTML(ex.mot)}</div>
       <div class="choix">${ex.options.map(o => `<button class="carte-choix image" data-v="${esc(o)}" aria-label="image">${o}</button>`).join("")}</div>`;
     const p = choixUnique(ui, [...ui.table.querySelectorAll(".carte-choix")], c => c.dataset.v === ex.cible, () => ui.lire(M.brut(ex.mot)), () => ui.lire(M.brut(ex.mot)));
     await ui.dire(D.FILOU.consignes.lisTrouve, "consigne_lisTrouve");
@@ -227,12 +228,13 @@ var JEUX = (function () {
     });
   }
 
-  /* ---------- 7. La dictée magique ---------- */
+  /* ---------- 7. La dictée magique ----------
+     Toutes les tuiles et toutes les lettres posées ont la même couleur : une couleur à part désignerait la réponse. */
   function dictee(ex, ui) {
     return new Promise(async res => {
       ui.table.innerHTML = `<div class="consigne"><span class="image-indice">${ex.image}</span>${hautParleur()}</div>
         <div class="cases">${ex.lettres.map((l, i) => `<div class="case${i === 0 ? " prochaine" : ""}"></div>`).join("")}</div>
-        <div class="tuiles">${ex.tuiles.map((l, i) => `<button class="tuile${M.VOYELLES.includes(l) || l === "y" || l === "ê" ? " voyelle" : ""}" data-l="${esc(l)}" data-i="${i}">${esc(l)}</button>`).join("")}</div>`;
+        <div class="tuiles">${ex.tuiles.map((l, i) => `<button class="tuile" data-l="${esc(l)}" data-i="${i}">${esc(l)}</button>`).join("")}</div>`;
       const cases = [...ui.table.querySelectorAll(".case")], tuiles = [...ui.table.querySelectorAll(".tuile")];
       let rep = 0;
       const dire = (r = rep) => ui.lire(M.brut(ex.mot), { mot: true, rep: rep = r });
@@ -243,7 +245,7 @@ var JEUX = (function () {
         if (t.dataset.l === ex.lettres[pos]) {
           VOIX.son("pop");
           t.classList.add("utilisee"); tuiles.forEach(x => x.classList.remove("indice"));
-          cases[pos].innerHTML = enHTML(t.dataset.l, ui.focus); cases[pos].className = "case pleine";
+          cases[pos].textContent = t.dataset.l; cases[pos].className = "case pleine";
           pos++; erreursIci = 0;
           if (cases[pos]) cases[pos].classList.add("prochaine");
           if (pos === ex.lettres.length) {
