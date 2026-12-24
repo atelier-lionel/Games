@@ -203,7 +203,7 @@ input[type=text]{width:100%;border:3px solid var(--line);border-radius:14px;padd
 <section class="screen" id="s-resolutions" style="--c:var(--sky)">
   <div class="kicker">Étape 2 · Je choisis</div>
   <h2>Mes résolutions pour 2027</h2>
-  <p>Une résolution, c'est un objectif que tu te fixes pour l'année. Choisis-en <b>3 à 5</b> : celles qui comptent le plus pour toi.</p>
+  <p>Une résolution, c'est un objectif que tu te fixes pour l'année. Choisis-en <b>au moins 3</b> : celles qui comptent le plus pour toi.</p>
   <div class="rules">
     <div class="rule" style="--c:var(--orange)"><b>Positive</b>Elle dit ce que tu vas faire, pas ce que tu vas arrêter.</div>
     <div class="rule" style="--c:var(--coral)"><b>Un défi, mais possible</b>Un vrai effort, sans être impossible : un livre par mois, oui ; cent livres, non.</div>
@@ -495,6 +495,7 @@ function renderBridge(){
   });
 }
 const NEG=/\b(ne\s+(?:\S+\s+){0,2}plus|arr[eê]ter|plus jamais|ne\s+jamais)\b/i;
+const RMAX=10;
 function renderRes(){
   const l=$('resList');l.innerHTML='';
   state.r.forEach((r,i)=>{
@@ -507,7 +508,7 @@ function renderRes(){
     t.addEventListener('input',()=>{r.t=t.value;chk();touch()});c.addEventListener('input',()=>{r.c=c.value;touch()});
     d.append(n,t,c,w);l.append(d);chk();
   });
-  $('addRes').style.display=state.r.length<5?'':'none';
+  $('addRes').style.display=state.r.length<RMAX?'':'none';
   renderChips();count();
 }
 function count(){const n=state.r.filter(r=>r.t.trim()).length;$('count').textContent=n>=3?`${n} résolution${n>1?'s':''}, bravo !`:`${n} sur 3 minimum`}
@@ -516,7 +517,7 @@ function renderChips(){
   const used=new Set(state.r.map(r=>r.t.trim()));
   const w=$('chips');w.innerHTML='';
   ideas.filter(x=>!used.has(x)).forEach(x=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=x;
-    b.addEventListener('click',()=>{let r=state.r.find(r=>!r.t.trim());if(!r){if(state.r.length>=5)return;r={t:'',c:''};state.r.push(r)}r.t=x;touch();renderRes()});w.append(b)});
+    b.addEventListener('click',()=>{let r=state.r.find(r=>!r.t.trim());if(!r){if(state.r.length>=RMAX)return;r={t:'',c:''};state.r.push(r)}r.t=x;touch();renderRes()});w.append(b)});
   $('chipsWrap').style.display=ideas.length?'':'none';
 }
 function renderMot(){
@@ -556,24 +557,39 @@ async function posterPNG(){
   x.fillStyle='#ffd24d';x.beginPath();x.arc(1120,80,46,0,7);x.fill();
   x.fillStyle='#22253a';x.font='700 54px Fredoka';x.fillText(`Le bilan de ${state.name||'moi'}`,70,110);
   x.font='600 34px Fredoka';x.fillStyle='#3d7be0';x.fillText('2026 → 2027',70,165);
-  let y=430;
-  if(state.mot){x.fillStyle='#f07a2c';x.font='110px "Kaushan Script"';x.textAlign='center';x.fillText(state.mot.slice(0,22),W/2,y);x.textAlign='left';y+=50}
-  if(state.dessin){try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=state.dessin});const h=300,w=h*im.width/im.height;x.drawImage(im,(W-w)/2,y,w,h);y+=h+20}catch(e){}}
-  const bw=(W-140-30)/2,bh=260;
+  let y=300,dimg=null;
+  if(state.dessin){try{dimg=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=state.dessin})}catch(e){}}
+  const mot=(state.mot||'').slice(0,40);
+  const motAt=(cx,cy,mw)=>{let f=110;x.font=`${f}px "Kaushan Script"`;while(f>48&&x.measureText(mot).width>mw){f-=4;x.font=`${f}px "Kaushan Script"`}
+    x.fillStyle='#f07a2c';x.textAlign='center';x.fillText(mot,cx,cy+f*.35);x.textAlign='left'};
+  if(mot&&dimg){const H0=270,k=Math.min(H0/dimg.height,520/dimg.width),w=dimg.width*k,h=dimg.height*k;motAt(70+275,y+H0/2,540);x.drawImage(dimg,W-70-260-w/2,y+(H0-h)/2,w,h);y+=H0+30}
+  else if(mot){motAt(W/2,y+60,W-180);y+=150}
+  else if(dimg){const k=Math.min(280/dimg.height,(W-140)/dimg.width),w=dimg.width*k,h=dimg.height*k;x.drawImage(dimg,(W-w)/2,y,w,h);y+=h+30}
+  else y+=20;
+  const bw=(W-140-30)/2;
   const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
   const imgs={};for(const s of S1)imgs[s.k]=(await Promise.all(items(s.k).filter(x=>x.img).slice(0,4).map(x=>load(x.img)))).filter(Boolean);
+  const res=state.r.filter(r=>r.t.trim());
+  // mise en page des résolutions : la plus grande qui tient au-dessus du bas de l'affiche
+  const MODES=[{cols:1,hc:96,h:64,ft:26,fc:22},{cols:2,hc:96,h:64,ft:26,fc:22},{cols:2,hc:80,h:54,ft:23,fc:19}];
+  const resH=m=>{let t=0;for(let i=0;i<res.length;i+=m.cols){const row=res.slice(i,i+m.cols);t+=Math.max(...row.map(r=>r.c.trim()?m.hc:m.h))+12}return t};
+  let bh=260,mode=MODES[2];
+  pick:for(const b of [260,230,200,175])for(const m of MODES){if(y+2*b+24+60+30+resH(m)<=H-130){bh=b;mode=m;break pick}bh=b}
   S1.forEach((s,i)=>{const bx=70+(i%2)*(bw+30),by=y+Math.floor(i/2)*(bh+24);
     x.fillStyle=s.c+'22';x.beginPath();x.roundRect(bx,by,bw,bh,22);x.fill();
     x.fillStyle=s.c;x.font='600 30px Fredoka';x.fillText(s.t,bx+24,by+46);
-    const im=imgs[s.k];x.fillStyle='#22253a';x.font='400 24px Nunito';wrap(x,clean(s.k)||(im.length?'':'…'),bx+24,by+86,bw-48,32,im.length?3:5);
-    let ix=bx+24;im.forEach(m=>{const h=70,w=Math.min(h*m.width/m.height,(bw-48-30)/4);x.drawImage(m,ix,by+bh-h-18,w,h);ix+=w+10})});
-  y+=2*bh+24+70;
+    const im=imgs[s.k],ih=bh>=230?70:56;x.fillStyle='#22253a';x.font='400 24px Nunito';
+    wrap(x,clean(s.k)||(im.length?'':'…'),bx+24,by+86,bw-48,32,Math.max(1,Math.floor((bh-86-(im.length?ih+24:14))/32)+1));
+    let ix=bx+24;im.forEach(m=>{const w=Math.min(ih*m.width/m.height,(bw-48-30)/4);x.drawImage(m,ix,by+bh-ih-18,w,ih);ix+=w+10})});
+  y+=2*bh+24+60;
   x.fillStyle='#2fa36b';x.font='700 40px Fredoka';x.fillText('Mes résolutions pour 2027',70,y);y+=30;
-  state.r.filter(r=>r.t.trim()).forEach(r=>{
-    x.fillStyle='#fff';const top=y;x.beginPath();x.roundRect(70,top,W-140,r.c.trim()?96:64,14);x.fill();x.fillStyle='#2fa36b';x.fillRect(70,top,10,r.c.trim()?96:64);
-    x.fillStyle='#22253a';x.font='700 26px Nunito';wrap(x,r.t,100,top+42,W-200,30,1);
-    if(r.c.trim()){x.fillStyle='#6b6f86';x.font='400 22px Nunito';wrap(x,'Pour commencer : '+r.c,100,top+78,W-200,26,1)}
-    y+=(r.c.trim()?96:64)+14});
+  const cw=(W-140-(mode.cols-1)*24)/mode.cols;
+  for(let i=0;i<res.length;i+=mode.cols){const row=res.slice(i,i+mode.cols),rh=Math.max(...row.map(r=>r.c.trim()?mode.hc:mode.h));
+    row.forEach((r,j)=>{const cx=70+j*(cw+24),hh=r.c.trim()?mode.hc:mode.h;
+      x.fillStyle='#fff';x.beginPath();x.roundRect(cx,y,cw,hh,14);x.fill();x.fillStyle='#2fa36b';x.fillRect(cx,y,10,hh);
+      x.fillStyle='#22253a';x.font=`700 ${mode.ft}px Nunito`;wrap(x,r.t,cx+30,y+mode.ft+14,cw-50,30,1);
+      if(r.c.trim()){x.fillStyle='#6b6f86';x.font=`400 ${mode.fc}px Nunito`;wrap(x,'Pour commencer : '+r.c,cx+30,y+hh-18,cw-50,26,1)}});
+    y+=rh+12}
   x.fillStyle='#f07a2c';x.font='700 44px Fredoka';x.textAlign='center';x.fillText('Et maintenant, en route !',W/2,H-70);
   return cv;
 }
@@ -741,7 +757,7 @@ $('name').addEventListener('input',e=>{state.name=e.target.value;$('hello').text
 $('mot').addEventListener('input',e=>{state.mot=e.target.value;showWord(false);touch();paintMap()});
 $('mot').addEventListener('change',()=>showWord(true));
 kbFix($('mot'));kbFix($('name'));
-$('addRes').addEventListener('click',()=>{if(state.r.length<5){state.r.push({t:'',c:''});touch();renderRes()}});
+$('addRes').addEventListener('click',()=>{if(state.r.length<RMAX){state.r.push({t:'',c:''});touch();renderRes()}});
 
 /* ---------- démarrage ---------- */
 function apply(s){if(s&&typeof s==='object'){state=Object.assign(state,s);state.settings=Object.assign({lock:true,vol:.5},s.settings||{});if(!state.d||typeof state.d!=='object')state.d={};if(!state.v||typeof state.v!=='object')state.v={};if(!Array.isArray(state.r)||!state.r.length)state.r=[{t:'',c:''},{t:'',c:''},{t:'',c:''}]}
