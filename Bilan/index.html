@@ -197,7 +197,8 @@ input[type=text]{width:100%;border:3px solid var(--line);border-radius:14px;padd
 .res .warn.on{display:block}
 .btn2{border:2px dashed var(--sky);background:transparent;color:var(--sky);border-radius:14px;padding:10px 16px;min-height:44px;font-weight:800}
 .count{font:600 18px Fredoka,sans-serif;color:var(--green)}
-@media(max-width:640px){.res{grid-template-columns:40px minmax(0,1fr)}.res textarea:last-of-type{grid-column:2}.num{width:40px;height:40px;font-size:18px}.res .warn{grid-column:2}}
+.reshead{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:6px}.reshead .q{margin:0}
+@media(max-width:640px){.res{grid-template-columns:40px minmax(0,1fr)}.res textarea:last-of-type{grid-column:2}.num{width:40px;height:40px;font-size:18px}.res .warn{grid-column:2}.reshead{display:none}}
 </style>
 <section class="screen" id="s-resolutions" style="--c:var(--sky)">
   <div class="kicker">Étape 2 · Je choisis</div>
@@ -210,8 +211,9 @@ input[type=text]{width:100%;border:3px solid var(--line);border-radius:14px;padd
     <div class="rule" style="--c:var(--violet)"><b>À toi</b>Tu la choisis parce qu'elle compte pour toi.</div>
   </div>
   <div id="chipsWrap"><div class="q" style="font-size:17px">Tes idées du pont : touche-en une pour t'en servir</div><div class="chips" id="chips"></div></div>
-  <div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="q" style="margin:0">Ma résolution · Pour commencer, je vais…</span><span class="count" id="count"></span></div>
+  <div class="reshead"><span></span><span class="q">Ma résolution</span><span class="q">Pour commencer, je vais…</span></div>
   <div id="resList"></div>
+  <div class="count" id="count" style="margin:0 0 12px"></div>
   <button class="btn2" id="addRes" type="button">+ Ajouter une résolution</button>
 </section>
 
