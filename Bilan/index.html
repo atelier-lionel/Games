@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon bilan de l'année</title>
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon bilan">
+<style>
+@font-face{font-family:"Fredoka";src:url("fonts/fredoka-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Fredoka";src:url("fonts/fredoka-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Fredoka";src:url("fonts/fredoka-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/nunito-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/nunito-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/nunito-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/nunito-latin-800-normal.woff2") format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Kaushan Script";src:url("fonts/kaushan-script-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#141a33);--card:light-dark(#ffffff,#1e2647);--ink:light-dark(#22253a,#f3f1ea);--soft:light-dark(#6b6f86,#b4b8d0);--line:light-dark(#ece3d6,#323c66);
+--sky:#3d7be0;--orange:#f07a2c;--coral:#e8506a;--green:#2fa36b;--violet:#8a55c8;--sun:#ffc23d;--accent:#ff8a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer}
+textarea,input{font:18px/1.5 Nunito,system-ui,sans-serif;color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#map{position:relative;background:linear-gradient(#ffd9a8,#9fd0ff 70%);}
+:root[data-theme=dark] #map{background:linear-gradient(#2a2f6e,#4a5fa8 75%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #map{background:linear-gradient(#2a2f6e,#4a5fa8 75%)}}
+#map svg{display:block;width:100%;height:auto;max-height:42vh}
+#map .stop{cursor:pointer}
+#map .stop circle.dot{fill:#fff;stroke:var(--c);stroke-width:4;transition:fill .4s}
+#map .stop .ico{fill:var(--c);transition:fill .4s}
+#map .stop.done circle.dot{fill:var(--c)}
+#map .stop.done .ico{fill:#fff}
+#map .stop.here circle.dot{stroke-width:7}
+#map .stop.pop{animation:pop .6s ease}
+@keyframes pop{40%{transform:scale(1.35)}}
+#map .stop{transform-box:fill-box;transform-origin:center}
+#map .lbl{font:700 14px Nunito,sans-serif;fill:#22253a;text-anchor:middle;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+#hero{transition:transform .9s cubic-bezier(.5,1.6,.5,1)}
+#hero .blink{animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#bridgeGlow{opacity:0;transition:opacity 1.2s}
+#bridgeGlow.on{opacity:1}
+#tag{position:absolute;left:max(4vw,16px);top:12px;font:600 15px Fredoka,sans-serif;background:#ffffffd9;color:#22253a;padding:4px 12px;border-radius:999px}
+@media(max-width:620px){#map .lbl{display:none}}
+#music{position:absolute;right:max(4vw,16px);top:10px;display:flex;gap:6px;align-items:center;border:0;border-radius:999px;background:#ffffffd9;color:#22253a;font:600 15px Fredoka,sans-serif;padding:6px 14px;min-height:44px}
+#music[aria-pressed=true]{background:#ff8a3d;color:#fff}
+#music[aria-pressed=true] svg{animation:bob .58s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px) rotate(-6deg)}}
+</style>
+<header id="map">
+  <span id="tag">Étape 1 · Je me souviens</span>
+  <button id="music" type="button" aria-pressed="false" aria-label="Musique"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg><span id="musicLbl">Musique</span></button>
+  <svg id="mapsvg" viewBox="0 0 1000 250" role="img" aria-label="Le chemin de ton bilan, de 2026 à 2027">
+    <defs>
+      <linearGradient id="water" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5fb8ff"/><stop offset="1" stop-color="#2d7fd6"/></linearGradient>
+      <linearGradient id="hillL" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f7a65a"/><stop offset="1" stop-color="#e07a3a"/></linearGradient>
+      <linearGradient id="hillR" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8fd48a"/><stop offset="1" stop-color="#4fae6a"/></linearGradient>
+    </defs>
+    <circle cx="905" cy="60" r="34" fill="#ffd24d"/><circle cx="905" cy="60" r="48" fill="#ffd24d" opacity=".25"/>
+    <circle cx="120" cy="52" r="20" fill="#fff" opacity=".85"/><circle cx="145" cy="46" r="26" fill="#fff" opacity=".85"/><circle cx="172" cy="54" r="18" fill="#fff" opacity=".85"/>
+    <circle cx="640" cy="40" r="16" fill="#fff" opacity=".8"/><circle cx="662" cy="34" r="22" fill="#fff" opacity=".8"/><circle cx="686" cy="42" r="15" fill="#fff" opacity=".8"/>
+    <path d="M0 150 C120 95 260 105 380 140 L455 165 L455 250 L0 250Z" fill="#f3b77a" opacity=".55"/>
+    <path d="M545 165 L620 138 C740 98 880 100 1000 135 L1000 250 L545 250Z" fill="#a6dc9c" opacity=".6"/>
+    <path d="M0 185 C110 150 260 150 455 185 L455 250 L0 250Z" fill="url(#hillL)"/>
+    <path d="M545 185 C740 150 890 150 1000 175 L1000 250 L545 250Z" fill="url(#hillR)"/>
+    <rect x="455" y="180" width="90" height="70" fill="url(#water)"/>
+    <path d="M462 200 q10 -5 20 0 t20 0 M500 222 q10 -5 20 0 t20 0" stroke="#ffffff99" stroke-width="3" fill="none"/>
+    <path id="bridgeGlow" d="M430 178 Q500 120 570 178" stroke="#ffe48a" stroke-width="22" fill="none" stroke-linecap="round" opacity="0"/>
+    <path d="M430 178 Q500 128 570 178" stroke="#8a5a34" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M445 175 L445 190 M470 160 L470 190 M500 153 L500 190 M530 160 L530 190 M555 175 L555 190" stroke="#8a5a34" stroke-width="5"/>
+    <text x="24" y="84" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="40" fill="#22253a" opacity=".35">2026</text>
+    <text x="730" y="84" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="40" fill="#22253a" opacity=".35">2027</text>
+    <path id="trail" d="M60 185 C130 170 170 170 230 172 S350 182 430 178 Q500 128 570 178 S700 168 760 168 S880 172 950 160" stroke="#fff" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" fill="none"/>
+    <g id="stops"></g>
+    <g id="hero">
+      <ellipse cx="0" cy="22" rx="16" ry="4" fill="#0003"/>
+      <path d="M-15 8 Q-17 -22 0 -24 Q17 -22 15 8 Q0 16 -15 8Z" fill="#ff8a3d"/>
+      <path d="M-15 8 Q-17 -22 0 -24 Q-6 -10 -8 10Z" fill="#ffad6e"/>
+      <g class="blink" style="transform-box:fill-box;transform-origin:center"><circle cx="-5" cy="-8" r="2.6" fill="#22253a"/><circle cx="5" cy="-8" r="2.6" fill="#22253a"/></g>
+      <path d="M-4 -1 Q0 3 4 -1" stroke="#22253a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M0 -24 L3 -34 L8 -30" stroke="#ff8a3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+</header>
+
+<style>
+main{max-width:1000px;margin:0 auto;padding:22px max(4vw,16px) 40px}
+.screen{display:none;animation:rise .45s ease}
+.screen.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.kicker{font:600 15px Fredoka,sans-serif;color:var(--c,var(--sky));margin-bottom:6px}
+h2{font-size:clamp(30px,5vw,44px);color:var(--c,var(--ink));margin-bottom:10px}
+.q{font-size:20px;font-weight:700;margin:0 0 8px}
+.hint{color:var(--soft);font-size:16px;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+textarea{width:100%;min-height:170px;font-size:20px;border:3px solid var(--c,var(--line));border-radius:18px;padding:14px 16px;background:var(--card);resize:vertical}
+input[type=text]{width:100%;border:3px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);min-height:52px}
+.say{border:0;background:transparent;color:var(--c,var(--sky));font-weight:800;padding:8px 10px;border-radius:12px;min-height:44px;display:none}
+.say.ok{display:inline-flex;gap:6px;align-items:center}
+.tip{background:var(--card);border-radius:18px;padding:14px 18px;margin:16px 0;border:2px dashed var(--line)}
+.tip b{color:var(--sky)}
+.inputs{font-size:15px;color:var(--soft);margin-top:10px}
+.goal{font:600 18px Fredoka,sans-serif;color:var(--c);margin:0 0 12px}
+.goal.ok{color:var(--green)}
+.ideas{display:grid;gap:12px;margin-bottom:12px}
+.idea{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start}
+.inum{width:52px;height:52px;border-radius:50%;border:3px solid var(--c);color:var(--c);background:var(--card);font:700 24px Fredoka,sans-serif;display:grid;place-items:center;margin-top:8px;transition:background .3s,color .3s}
+.inum.full{background:var(--c);color:#fff}
+.idea textarea{min-height:92px;font-size:21px;line-height:1.45;resize:none;overflow:hidden}
+.idea{grid-template-columns:52px minmax(0,1fr) 74px}
+.tgl{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;min-height:52px;width:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;margin-top:8px}
+.tgl.sm{flex-direction:row;width:auto;padding:6px 12px;gap:6px;min-height:44px;margin:0;font-size:14px;flex:none}
+.mpad{display:grid;gap:8px}
+.mbox{position:relative;background:#fff;border:3px solid;border-radius:18px;overflow:hidden;touch-action:none}
+.mbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.mbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mbar .pen{width:40px;height:40px}
+.pen.gomme{background:var(--card);border:2px solid var(--line);display:grid;place-items:center}
+.pen.gomme.sel{border:3px solid var(--ink)}
+.thumb{display:block;max-height:90px;max-width:100%;border-radius:10px;margin-top:8px;border:2px solid var(--line);background:#fff}
+.from .thumb{max-height:60px;margin-top:4px}
+.thumbb{display:flex;align-items:center;gap:12px;margin-top:8px;border:2px dashed var(--line);background:var(--card);border-radius:14px;padding:6px 12px 6px 6px;min-height:56px;color:var(--soft);font-weight:700;font-size:15px;text-align:left}
+.thumbb img{height:72px;max-width:45%;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.totop{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.tocell{flex:1;display:flex;flex-direction:column}
+.pth{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pth img{height:56px;border-radius:8px;background:#fff}
+@media(max-width:560px){.idea{grid-template-columns:40px minmax(0,1fr)}.idea .tgl{grid-column:2;width:auto;flex-direction:row;min-height:44px;margin:0}}
+</style>
+<main id="app">
+
+<section class="screen" id="s-accueil" style="--c:var(--sky)">
+  <div class="kicker">Mon bilan de fin d'année</div>
+  <h2>L'année que j'ai vécue, l'année que je choisis</h2>
+  <p style="font-size:19px">Salut <b id="hello">Sélène</b> ! Une année, ça passe vite : l'école, les copines, les activités, les vacances… Aujourd'hui, tu fais une petite pause pour deux choses : <b>te souvenir</b> de ton année 2026, puis <b>choisir</b> ce que tu veux pour 2027.</p>
+  <p>Suis le chemin, du pays de 2026 au pays de 2027. Le pont au milieu, c'est le moment où tes souvenirs se transforment en idées pour l'année qui vient.</p>
+  <div class="tip"><b>Le savais-tu ?</b> Quand Bill Gates, le créateur de Microsoft, était petit, ses parents envoyaient à Noël une carte qui racontait l'année de la famille. Sur l'une d'elles, on pouvait lire : « Bill est un sacré numéro. » Devenu grand, il a gardé l'habitude : chaque fin d'année, il fait son bilan.</div>
+  <label for="name" style="font-weight:700">Ton prénom</label>
+  <input type="text" id="name" value="" placeholder="Écris ton prénom" autocomplete="off" style="max-width:320px;display:block;margin-top:6px">
+  <p class="inputs">Pour écrire, utilise le clavier. Pour dessiner, touche « Dessiner » à côté d'une case et prends le stylet : un dessin compte comme une réponse. Tes réponses sont gardées : tu peux t'arrêter et revenir plus tard.</p>
+</section>
+
+<section class="screen" id="s-step1"></section>
+
+<style>
+.bridge{display:grid;gap:18px;margin-top:16px}
+.br{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:stretch}
+.card{background:var(--card);border-radius:20px;border:2px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;min-height:190px}
+.from .lab{font-size:14px;color:var(--soft);font-weight:700;margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tagc{font:600 15px Fredoka,sans-serif;color:#fff;background:var(--c);border-radius:999px;padding:3px 12px}
+.from ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:17px}
+.from li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:baseline}
+.from li::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c);transform:translateY(1px)}
+.from .more,.from .none{color:var(--soft);font-size:15px;font-style:italic;margin-top:6px}
+.from.new{border-style:dashed;justify-content:center;text-align:center;background:color-mix(in srgb,var(--sky) 7%,var(--card))}
+.from.new b{font:600 22px Fredoka,sans-serif;color:var(--sky)}
+.arrow{align-self:center;justify-self:center;width:46px;height:46px;border-radius:50%;background:var(--sky);color:#fff;display:grid;place-items:center;font:700 24px Fredoka,sans-serif;box-shadow:0 3px 0 #0002}
+.to{border-color:var(--sky)}
+.to .q{font-size:18px;color:var(--sky);margin-bottom:10px}
+.to textarea{flex:1;min-height:110px;border:2px solid var(--line);border-radius:14px;font-size:19px}
+@media(max-width:640px){.br{grid-template-columns:1fr}.arrow{transform:rotate(90deg);margin:8px auto}}
+</style>
+<section class="screen" id="s-pont" style="--c:var(--sky)">
+  <div class="kicker">Étape 2 · Je choisis</div>
+  <h2>Le pont vers 2027</h2>
+  <p>Ton année est pleine d'idées pour la suivante. Relis ce que tu as écrit à gauche, puis note tes idées à droite.</p>
+  <div class="bridge" id="bridge"></div>
+</section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 18px}
+.rule{background:var(--card);border-radius:16px;padding:12px 14px;border-top:6px solid var(--c);font-size:15px}
+.rule b{display:block;font:600 18px Fredoka,sans-serif;color:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.chip{border:2px solid var(--sky);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font-size:16px}
+.chip:active{transform:scale(.96)}
+.res{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;margin-bottom:12px}
+.num{width:48px;height:48px;border-radius:50%;background:var(--sky);color:#fff;font:700 22px Fredoka,sans-serif;display:grid;place-items:center;transition:background .3s}
+.num.full{background:var(--green)}
+.res textarea{min-height:96px;border-color:var(--line);font-size:19px}
+.res .warn{grid-column:2/4;color:var(--coral);font-size:15px;font-weight:700;margin-top:-4px;display:none}
+.res .warn.on{display:block}
+.btn2{border:2px dashed var(--sky);background:transparent;color:var(--sky);border-radius:14px;padding:10px 16px;min-height:44px;font-weight:800}
+.count{font:600 18px Fredoka,sans-serif;color:var(--green)}
+@media(max-width:640px){.res{grid-template-columns:40px minmax(0,1fr)}.res textarea:last-of-type{grid-column:2}.num{width:40px;height:40px;font-size:18px}.res .warn{grid-column:2}}
+</style>
+<section class="screen" id="s-resolutions" style="--c:var(--sky)">
+  <div class="kicker">Étape 2 · Je choisis</div>
+  <h2>Mes résolutions pour 2027</h2>
+  <p>Une résolution, c'est un objectif que tu te fixes pour l'année. Choisis-en <b>3 à 5</b> : celles qui comptent le plus pour toi.</p>
+  <div class="rules">
+    <div class="rule" style="--c:var(--orange)"><b>Positive</b>Elle dit ce que tu vas faire, pas ce que tu vas arrêter.</div>
+    <div class="rule" style="--c:var(--coral)"><b>Un défi, mais possible</b>Un vrai effort, sans être impossible : un livre par mois, oui ; cent livres, non.</div>
+    <div class="rule" style="--c:var(--green)"><b>Précise</b>Quoi, combien ou quand : en décembre, tu sauras si tu l'as tenue.</div>
+    <div class="rule" style="--c:var(--violet)"><b>À toi</b>Tu la choisis parce qu'elle compte pour toi.</div>
+  </div>
+  <div id="chipsWrap"><div class="q" style="font-size:17px">Tes idées du pont : touche-en une pour t'en servir</div><div class="chips" id="chips"></div></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="q" style="margin:0">Ma résolution · Pour commencer, je vais…</span><span class="count" id="count"></span></div>
+  <div id="resList"></div>
+  <button class="btn2" id="addRes" type="button">+ Ajouter une résolution</button>
+</section>
+
+<style>
+.motgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.preview{font-family:'Kaushan Script',cursive;font-size:clamp(48px,9vw,92px);line-height:1.15;color:var(--orange);text-align:center;min-height:1.3em;overflow-wrap:anywhere}
+.preview.ink{animation:ink 1.6s ease forwards}
+@keyframes ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.pad{position:relative;background:#fffdf6;border-radius:18px;border:3px solid var(--orange);touch-action:none;aspect-ratio:4/3;overflow:hidden}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.pens{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.pen{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--p)}
+.pen.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg) inset}
+@media(max-width:640px){.motgrid{grid-template-columns:1fr}}
+</style>
+<section class="screen" id="s-mot" style="--c:var(--orange)">
+  <div class="kicker">Étape 2 · Je choisis</div>
+  <h2>Mon mot de l'année</h2>
+  <div class="motgrid">
+    <div>
+      <p>Au Japon, le 2 janvier, les enfants écrivent au pinceau un mot ou une phrase pour l'année qui commence. C'est le <b>kakizome</b>, la « première écriture ».</p>
+      <p class="q">À toi : quel mot dit ce que tu veux pour 2027 ?</p>
+      <input type="text" id="mot" placeholder="Un seul mot, ou une petite phrase" autocomplete="off">
+      <div class="preview" id="motPreview"></div>
+    </div>
+    <div>
+      <p class="q" style="font-size:17px">Écris-le au stylet et décore-le</p>
+      <div class="pad"><canvas id="pad"></canvas></div>
+      <div class="pens" id="pens"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.poster{background:#fffaf0;color:#22253a;border-radius:22px;padding:clamp(18px,4vw,34px);box-shadow:0 10px 30px #0002;position:relative;overflow:hidden}
+.poster h3{font-size:clamp(24px,4vw,34px);color:#3d7be0}
+.poster .pw{font-family:'Kaushan Script',cursive;font-size:clamp(46px,9vw,84px);color:#f07a2c;text-align:center;margin:8px 0;overflow-wrap:anywhere}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:560px){.pgrid{grid-template-columns:1fr}}
+.pbox{border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--c) 13%,#fff)}
+.pbox b{color:var(--c);font-family:Fredoka,sans-serif;font-weight:600}
+.pbox p{margin:4px 0 0;white-space:pre-line;font-size:15px}
+.pres{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.pres li{background:#fff;border-radius:12px;padding:8px 12px;border-left:6px solid #2fa36b}
+.pres small{display:block;color:#6b6f86}
+#posterImg{width:100%;border-radius:14px;display:none;margin-top:14px;box-shadow:0 6px 20px #0002}
+.go{font:700 clamp(28px,5vw,40px) Fredoka,sans-serif;color:var(--orange);text-align:center;margin:22px 0 6px}
+</style>
+<section class="screen" id="s-affiche" style="--c:var(--green)">
+  <div class="kicker">Bravo !</div>
+  <h2>Mon affiche 2027</h2>
+  <p>Voici ton bilan en une affiche. Enregistre-la, imprime-la et accroche-la dans ta chambre. Relis-la de temps en temps, par exemple à ton anniversaire. En décembre prochain, tu la reliras avant ton nouveau bilan : tu verras tout le chemin parcouru.</p>
+  <div class="poster" id="poster"></div>
+  <div class="row" style="margin-top:16px">
+    <button class="nextb" id="saveImg" type="button" style="background:var(--green)">Enregistrer l'affiche</button>
+    <span class="inputs" id="saveMsg" style="margin:0"></span>
+  </div>
+  <img id="posterImg" alt="Ton affiche, à enregistrer">
+  <p class="go">Et maintenant, en route !</p>
+</section>
+
+<style>
+nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px;align-items:center}
+.backb{border:0;background:transparent;color:var(--soft);font-weight:800;min-height:48px;padding:10px 14px;border-radius:14px}
+.nextb{border:0;background:var(--accent);color:#fff;font:600 20px Fredoka,sans-serif;min-height:54px;padding:10px 26px;border-radius:999px;box-shadow:0 5px 0 #0002}
+.nextb:active{transform:translateY(3px);box-shadow:0 2px 0 #0002}
+#saved{font-size:14px;color:var(--soft);text-align:center;margin-top:10px}
+#needMsg{font:600 17px Fredoka,sans-serif;color:var(--coral);text-align:center;flex:1}
+.nextb.locked{background:#b9b3c9;box-shadow:none}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+#parentsBtn{display:block;margin:18px auto 0;border:0;background:transparent;color:var(--soft);font-size:14px;min-height:44px;padding:8px 14px;border-radius:12px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#parents{display:none;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:10px}
+#parents.on{display:block}
+#parents label{display:flex;gap:10px;align-items:center;min-height:44px}
+#parents input[type=checkbox]{width:24px;height:24px}
+#parents input[type=range]{width:220px}
+.danger{border:2px solid var(--coral);color:var(--coral);background:transparent;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:800;margin-top:8px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+<nav><button class="backb" id="back" type="button">← Précédent</button><span id="needMsg" aria-live="polite"></span><button class="nextb" id="next" type="button">C'est parti !</button></nav>
+<div id="saved"></div>
+<button id="parentsBtn" type="button">Réglages des parents (maintenir appuyé)</button>
+<div id="parents">
+  <label><input type="checkbox" id="setLock"> Exiger au moins 3 réponses avant de passer à l'écran suivant</label>
+  <label>Volume de la musique <input type="range" id="setVol" min="0" max="1" step="0.05"></label>
+  <button class="danger" id="wipe" type="button">Effacer toutes les réponses</button>
+</div>
+</main>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const C={orange:'#f07a2c',coral:'#e8506a',green:'#2fa36b',violet:'#8a55c8',sky:'#3d7be0'};
+const S1=[
+ {k:'moments',c:C.orange,t:'Mes moments forts',q:'Quels souvenirs de 2026 ne veux-tu pas oublier ?',h:'Parcours l’année mois par mois : l’hiver, les vacances de printemps, l’été, la rentrée, Noël… Regarde les photos de l’année avec tes parents.'},
+ {k:'compte',c:C.coral,t:'Ce qui a compté pour moi',q:'Quelles personnes, activités ou découvertes ont rendu ton année plus belle ?',h:'Une copine, un livre, un sport, un animal, un endroit, une passion…'},
+ {k:'reussi',c:C.green,t:'Ce que j’ai réussi',q:'Qu’as-tu appris ou réussi cette année ? De quoi es-tu fière ?',h:'Même ce que tu n’avais pas prévu compte : un exposé, un plongeon, un gâteau, un nouveau copain…'},
+ {k:'encore',c:C.violet,t:'Ce que j’aimerais encore faire',q:'Qu’est-ce que tu n’as pas fini, pas osé ou pas eu le temps de faire ?',h:'Un projet commencé, une sortie promise, quelque chose dont tu rêves encore…'}
+];
+const BR=[
+ {k:'garder',from:['moments','compte'],q:'Qu’est-ce que je veux garder et continuer ?'},
+ {k:'apprendre',from:['reussi'],q:'Qu’est-ce que je veux apprendre ou réussir maintenant ?'},
+ {k:'faire',from:['encore'],q:'Qu’est-ce que je veux enfin faire cette année ?'},
+ {k:'essayer',from:[],q:'Qu’est-ce que j’ai envie d’essayer pour la première fois ?'}
+];
+const SCREENS=['accueil','moments','compte','reussi','encore','pont','resolutions','mot','affiche'];
+const STOPS=[
+ {x:40,y:186,c:C.sky,l:'Départ',ico:'M6 4v16M6 4h11l-3 4 3 4H6'},
+ {x:120,y:176,c:C.orange,l:'Souvenirs',ico:'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z'},
+ {x:210,y:172,c:C.coral,l:'Ce qui compte',ico:'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z'},
+ {x:300,y:177,c:C.green,l:'Réussites',ico:'M6 3h12v4a6 6 0 0 1-12 0zM3 4h3v3a3 3 0 0 1-3-3zM18 4h3a3 3 0 0 1-3 3zM10 13h4v4h3v4H7v-4h3z'},
+ {x:390,y:180,c:C.violet,l:'Mes envies',ico:'M12 2c4 3 5 8 4 13H8C7 10 8 5 12 2zM8 15l-3 4h4zM16 15l3 4h-4zM10 18h4l-2 4z'},
+ {x:500,y:147,c:C.sky,l:'Le pont',ico:'M2 18c3-8 17-8 20 0h-3c-2-5-12-5-14 0zM2 18h3v3H2zM19 18h3v3h-3z'},
+ {x:640,y:172,c:C.sky,l:'Résolutions',ico:'M3 5l2 2 4-4M3 12l2 2 4-4M3 19l2 2 4-4M12 5h9M12 12h9M12 19h9'},
+ {x:790,y:166,c:C.orange,l:'Mon mot',ico:'M20 2l2 2-9 9-3-1-1-3zM8 13c-3 0-5 2-5 5 0 2-1 3-2 3 4 1 9 0 9-5z'},
+ {x:945,y:161,c:C.green,l:'Mon affiche',ico:'M4 3h16v18H4zM7 7h10M7 11h10M7 15h6'}
+];
+
+let state={name:'',a:{},p:{},r:[{t:'',c:''},{t:'',c:''},{t:'',c:''}],mot:'',dessin:'',d:{},v:{},step:0,settings:{lock:true,vol:.5}};
+let db=null,dbOk=false,saveT=null,writing=false,pending=false,dirty=false,tts=null;
+
+function local(){try{return JSON.parse(localStorage.getItem('bilan2026')||'null')}catch(e){return null}}
+function store(){
+  try{localStorage.setItem('bilan2026',JSON.stringify(state))}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(push,700);
+  $('saved').textContent='Enregistrement…';
+}
+async function push(){
+  if(!db||!dbOk){$('saved').textContent='Tes réponses sont gardées sur cet appareil.';return}
+  if(writing){pending=true;return}
+  writing=true;
+  try{const o=JSON.parse(JSON.stringify(state));delete o.d;await db.doc('bilan/2026').set(o);$('saved').textContent='Tes réponses sont enregistrées.'}
+  catch(e){$('saved').textContent='Tes réponses sont gardées sur cet appareil.'}
+  writing=false;if(pending){pending=false;push()}
+}
+function touch(){dirty=true;store();updNav();paintMap()}
+async function saveDraw(key){
+  touch();
+  if(!db||!dbOk)return;
+  try{const ref=db.doc('dessins/'+key);state.d[key]?await ref.set({img:state.d[key]}):await ref.delete()}catch(e){}
+}
+
+/* ---------- carte ---------- */
+const NS='http://www.w3.org/2000/svg';
+function buildMap(){
+  const g=$('stops');
+  STOPS.forEach((s,i)=>{
+    const st=document.createElementNS(NS,'g');st.setAttribute('class','stop');st.style.setProperty('--c',s.c);st.dataset.i=i;
+    st.innerHTML=`<circle class="dot" cx="${s.x}" cy="${s.y}" r="21"/><g transform="translate(${s.x-11} ${s.y-11}) scale(.92)"><path class="ico" d="${s.ico}" stroke="none"/></g><text class="lbl" x="${s.x}" y="${s.y+40}">${s.l}</text>`;
+    st.addEventListener('click',()=>go(i));
+    g.appendChild(st);
+  });
+}
+function nIdeas(k){return items(k).length}
+function need(i){
+  const k=SCREENS[i];
+  if(k==='accueil')return (state.name||'').trim()?0:1;
+  if(S1.some(s=>s.k===k))return Math.max(0,3-nIdeas(k));
+  if(k==='pont')return Math.max(0,3-BR.filter(b=>(state.p[b.k]||'').trim()||state.d['p-'+b.k]).length);
+  if(k==='resolutions')return Math.max(0,3-state.r.filter(r=>r.t.trim()).length);
+  if(k==='mot')return (state.mot.trim()||state.dessin)?0:1;
+  return 0;
+}
+function filled(i){return i<8&&need(i)===0&&(i>0||state.step>0)}
+function needMsg(i){
+  const n=need(i),k=SCREENS[i],s=n>1?'s':'';
+  if(k==='accueil')return 'Écris ton prénom pour commencer.';
+  if(S1.some(x=>x.k===k))return `Encore ${n} idée${s} pour continuer !`;
+  if(k==='pont')return `Remplis encore ${n} case${s} pour continuer.`;
+  if(k==='resolutions')return `Encore ${n} résolution${s} pour continuer.`;
+  if(k==='mot')return 'Écris ou dessine ton mot pour continuer.';
+  return '';
+}
+function locked(){return state.settings.lock&&need(state.step)>0}
+function updNav(){const n=$('next');if(!n)return;n.classList.toggle('locked',locked());if(!locked())$('needMsg').textContent=''}
+function paintMap(popI){
+  document.querySelectorAll('#stops .stop').forEach((el,i)=>{
+    el.classList.toggle('done',filled(i));el.classList.toggle('here',i===state.step);
+    if(i===popI){el.classList.remove('pop');void el.getBoundingClientRect();el.classList.add('pop')}
+  });
+  const s=STOPS[state.step];$('hero').setAttribute('transform',`translate(${s.x} ${s.y-34})`);
+  $('hero').style.transform=`translate(${s.x}px,${s.y-34}px)`;
+  $('bridgeGlow').classList.toggle('on',state.step>=5);
+  $('tag').textContent=state.step===0?'Le chemin de ton bilan':state.step<=4?'Étape 1 · Je me souviens':state.step<=7?'Étape 2 · Je choisis':'Ton affiche';
+}
+
+/* ---------- écrans ---------- */
+function speakBtn(text,c){
+  const b=document.createElement('button');b.type='button';b.className='say'+(tts?' ok':'');b.style.setProperty('--c',c);
+  b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Écouter';
+  b.addEventListener('click',()=>{tts&&tts.speak(text,{language:'fr'}).catch(()=>{})});
+  return b;
+}
+function lines(k){return (state.a[k]||'').split('\n')}
+function items(k){return lines(k).map((t,i)=>({t:t.trim(),img:state.d[k+'-'+i]||''})).filter(x=>x.t||x.img)}
+function clean(k){return lines(k).map(x=>x.trim()).filter(Boolean).join('\n')}
+function renderStep1(){
+  const s=S1[state.step-1],el=$('s-step1');
+  el.style.setProperty('--c',s.c);el.innerHTML='';
+  const k=document.createElement('div');k.className='kicker';k.textContent=`Étape 1 · Je me souviens · case ${state.step} sur 4`;
+  const h=document.createElement('h2');h.textContent=s.t;
+  const row=document.createElement('div');row.className='row';
+  const q=document.createElement('p');q.className='q';q.textContent=s.q;row.append(q,speakBtn(s.q+' '+s.h,s.c));
+  const hint=document.createElement('p');hint.className='hint';hint.textContent=s.h;
+  const goal=document.createElement('div');goal.className='goal';
+  const list=document.createElement('div');list.className='ideas';
+  const add=document.createElement('button');add.type='button';add.className='btn2';add.textContent='+ Une autre idée';add.style.setProperty('--sky',s.c);
+  let vals=lines(s.k);const dk=i=>s.k+'-'+i;
+  while(vals.length<3)vals.push('');
+  const has=i=>!!(vals[i]||'').trim()||!!state.d[dk(i)];
+  const save=()=>{let v=vals.slice();while(v.length&&!v[v.length-1].trim()&&!state.d[dk(v.length-1)])v.pop();state.a[s.k]=v.join('\n');touch();count1()};
+  const count1=()=>{const n=vals.filter((x,i)=>has(i)).length,was=goal.dataset.n|0;
+    goal.textContent=n>=3?`${n} idées, bravo !`:`${n} idée${n>1?'s':''} sur 3 : essaie d'en trouver au moins 3`;
+    goal.classList.toggle('ok',n>=3);if(n>=3&&was<3&&goal.dataset.n!==undefined){const r=goal.getBoundingClientRect();confetti(30,r.left+40,r.top)}goal.dataset.n=n;
+    add.style.display=vals.length<8?'':'none'};
+  const mode=vals.map((v,i)=>state.v[dk(i)]?state.v[dk(i)]==='d':!!state.d[dk(i)]&&!v.trim());
+  const setM=(i,on)=>{mode[i]=on;state.v[dk(i)]=on?'d':'t';touch()};
+  const draw=focusI=>{list.innerHTML='';vals.forEach((v,i)=>{
+    const d=document.createElement('div');d.className='idea';
+    const n=document.createElement('div');n.className='inum'+(has(i)?' full':'');n.textContent=i+1;
+    const cell=document.createElement('div');
+    const tg=document.createElement('button');tg.type='button';tg.className='tgl';
+    const paint=()=>{cell.innerHTML='';
+      if(mode[i]){cell.append(miniPad(dk(i),s.c,3.2,()=>{n.classList.toggle('full',has(i));save()}));tg.innerHTML=ICON_TXT+'<span>Écrire</span>'}
+      else{const ta=document.createElement('textarea');ta.id=`a-${s.k}-${i}`;ta.rows=2;ta.value=vals[i];ta.placeholder=i===0?'Ma première idée':i===1?'Une deuxième':i===2?'Et une troisième':'Encore une';
+        const grow=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};
+        ta.addEventListener('input',()=>{if(ta.value.includes('\n'))ta.value=ta.value.replace(/\n+/g,' ');vals[i]=ta.value;n.classList.toggle('full',has(i));grow();save()});
+        ta.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i===vals.length-1&&vals.length<8){vals.push('');mode.push(false);draw(i+1)}else list.querySelectorAll('textarea')[i+1]?.focus()}});
+        kbFix(ta);cell.append(ta);requestAnimationFrame(grow);if(i===focusI)requestAnimationFrame(()=>ta.focus());
+        if(state.d[dk(i)])cell.append(thumbBtn(state.d[dk(i)],()=>{setM(i,true);paint()}));
+        tg.innerHTML=ICON_PEN+'<span>Dessiner</span>'}};
+    tg.addEventListener('click',()=>{setM(i,!mode[i]);paint()});
+    paint();d.append(n,cell,tg);list.append(d)})};
+  add.addEventListener('click',()=>{vals.push('');mode.push(false);draw(vals.length-1);count1()});
+  draw(-1);count1();
+  el.append(k,h,row,hint,goal,list,add);
+}
+function renderBridge(){
+  const w=$('bridge');w.innerHTML='';
+  BR.forEach(b=>{
+    const r=document.createElement('div');r.className='br';
+    const f=document.createElement('div');
+    if(b.from.length){
+      f.className='card from';
+      const lab=document.createElement('div');lab.className='lab';lab.textContent='Tu as écrit';
+      const tags=document.createElement('div');tags.className='tags';
+      const ul=document.createElement('ul');
+      const its=[];
+      b.from.forEach(fk=>{const s=S1.find(x=>x.k===fk);const t=document.createElement('span');t.className='tagc';t.style.setProperty('--c',s.c);t.textContent=s.t;tags.append(t);
+        items(fk).forEach(x=>its.push([x,s.c]))});
+      its.slice(0,6).forEach(([x,c])=>{const li=document.createElement('li');li.style.setProperty('--c',c);const sp=document.createElement('span');sp.textContent=x.t;
+        if(x.img){const im=new Image();im.src=x.img;im.className='thumb';im.alt='Dessin';sp.append(im)}li.append(sp);ul.append(li)});
+      f.append(lab,tags,ul);
+      if(its.length>6){const m=document.createElement('div');m.className='more';m.textContent=`et ${its.length-6} autre${its.length>7?'s':''}`;f.append(m)}
+      if(!its.length){const m=document.createElement('div');m.className='none';m.textContent='Rien encore : tu peux revenir remplir cette case.';f.append(m)}
+    }else{
+      f.className='card from new';
+      const t=document.createElement('b');t.textContent='Une idée toute neuve';
+      const p=document.createElement('p');p.style.margin='8px 0 0';p.textContent='Une activité, un livre, un défi, un endroit à découvrir…';
+      f.append(t,p);
+    }
+    const a=document.createElement('div');a.className='arrow';a.textContent='→';
+    const right=document.createElement('div');right.className='card to';
+    const top=document.createElement('div');top.className='totop';
+    const q=document.createElement('p');q.className='q';q.textContent=b.q;
+    const tg=document.createElement('button');tg.type='button';tg.className='tgl sm';
+    const cell=document.createElement('div');cell.className='tocell';
+    const pk='p-'+b.k;let m=state.v[pk]?state.v[pk]==='d':!!state.d[pk]&&!(state.p[b.k]||'').trim();
+    const setM=on=>{m=on;state.v[pk]=on?'d':'t';touch()};
+    const paint=()=>{cell.innerHTML='';
+      if(m){cell.append(miniPad('p-'+b.k,C.sky,1.9,()=>{}));tg.innerHTML=ICON_TXT+'<span>Écrire</span>'}
+      else{const ta=document.createElement('textarea');ta.id='p-'+b.k;ta.value=state.p[b.k]||'';ta.placeholder='Mes idées pour 2027';
+        ta.addEventListener('input',()=>{state.p[b.k]=ta.value;touch()});kbFix(ta);cell.append(ta);
+        if(state.d[pk])cell.append(thumbBtn(state.d[pk],()=>{setM(true);paint()}));
+        tg.innerHTML=ICON_PEN+'<span>Dessiner</span>'}};
+    tg.addEventListener('click',()=>{setM(!m);paint()});paint();
+    top.append(q,tg);right.append(top,cell);r.append(f,a,right);w.append(r);
+  });
+}
+const NEG=/\b(ne\s+(?:\S+\s+){0,2}plus|arr[eê]ter|plus jamais|ne\s+jamais)\b/i;
+function renderRes(){
+  const l=$('resList');l.innerHTML='';
+  state.r.forEach((r,i)=>{
+    const d=document.createElement('div');d.className='res';
+    const n=document.createElement('div');n.className='num'+(r.t.trim()?' full':'');n.textContent=i+1;
+    const t=document.createElement('textarea');kbFix(t);t.id='r-t'+i;t.placeholder='Ma résolution';t.value=r.t;
+    const c=document.createElement('textarea');kbFix(c);c.id='r-c'+i;c.placeholder='Pour commencer, je vais…';c.value=r.c;
+    const w=document.createElement('div');w.className='warn';w.textContent='Astuce : essaie de dire ce que tu vas faire, plutôt que ce que tu vas arrêter.';
+    const chk=()=>{w.classList.toggle('on',NEG.test(r.t));n.classList.toggle('full',!!r.t.trim());count()};
+    t.addEventListener('input',()=>{r.t=t.value;chk();touch()});c.addEventListener('input',()=>{r.c=c.value;touch()});
+    d.append(n,t,c,w);l.append(d);chk();
+  });
+  $('addRes').style.display=state.r.length<5?'':'none';
+  renderChips();count();
+}
+function count(){const n=state.r.filter(r=>r.t.trim()).length;$('count').textContent=n>=3?`${n} résolution${n>1?'s':''}, bravo !`:`${n} sur 3 minimum`}
+function renderChips(){
+  const ideas=[...new Set(BR.flatMap(b=>(state.p[b.k]||'').split(/\n|;|•/).map(x=>x.trim()).filter(x=>x.length>1)))];
+  const used=new Set(state.r.map(r=>r.t.trim()));
+  const w=$('chips');w.innerHTML='';
+  ideas.filter(x=>!used.has(x)).forEach(x=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=x;
+    b.addEventListener('click',()=>{let r=state.r.find(r=>!r.t.trim());if(!r){if(state.r.length>=5)return;r={t:'',c:''};state.r.push(r)}r.t=x;touch();renderRes()});w.append(b)});
+  $('chipsWrap').style.display=ideas.length?'':'none';
+}
+function renderMot(){
+  $('mot').value=state.mot;showWord(false);
+  requestAnimationFrame(sizePad);
+}
+function showWord(anim){const p=$('motPreview');p.textContent=state.mot;if(anim){p.classList.remove('ink');void p.offsetWidth;p.classList.add('ink')}}
+
+/* ---------- affiche ---------- */
+function renderPoster(){
+  const P=$('poster');P.innerHTML='';
+  const h=document.createElement('h3');h.textContent=`Le bilan de ${state.name||'moi'} · 2026 → 2027`;
+  const w=document.createElement('div');w.className='pw';w.textContent=state.mot||'';
+  const g=document.createElement('div');g.className='pgrid';
+  S1.forEach(s=>{const b=document.createElement('div');b.className='pbox';b.style.setProperty('--c',s.c);const t=document.createElement('b');t.textContent=s.t;const p=document.createElement('p');p.textContent=clean(s.k)||(items(s.k).length?'':'…');b.append(t,p);
+    const th=document.createElement('div');th.className='pth';items(s.k).filter(x=>x.img).forEach(x=>{const im=new Image();im.src=x.img;im.alt='Dessin';th.append(im)});if(th.children.length)b.append(th);g.append(b)});
+  const rt=document.createElement('h3');rt.textContent='Mes résolutions pour 2027';rt.style.cssText='font-size:24px;margin-top:18px;color:#2fa36b';
+  const ul=document.createElement('ul');ul.className='pres';
+  state.r.filter(r=>r.t.trim()).forEach(r=>{const li=document.createElement('li');li.textContent=r.t;if(r.c.trim()){const s=document.createElement('small');s.textContent='Pour commencer : '+r.c;li.append(s)}ul.append(li)});
+  P.append(h,w);
+  if(state.dessin){const im=new Image();im.src=state.dessin;im.alt='Mon dessin du mot de l’année';im.style.cssText='display:block;max-width:320px;width:70%;margin:0 auto 10px;border-radius:12px';P.append(im)}
+  P.append(g,rt,ul);
+  $('posterImg').style.display='none';$('poster').style.display='';$('saveMsg').textContent='';
+}
+function wrap(ctx,text,x,y,mw,lh,max){
+  const out=[];String(text).split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(wd=>{const t=line?line+' '+wd:wd;if(ctx.measureText(t).width>mw&&line){out.push(line);line=wd}else line=t});out.push(line)});
+  const lines=out.slice(0,max);if(out.length>max)lines[max-1]=lines[max-1].replace(/.{0,2}$/,'…');
+  lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lh));return y+lines.length*lh;
+}
+async function posterPNG(){
+  try{await Promise.all(['700 40px Fredoka','400 20px Nunito','80px "Kaushan Script"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#fffaf0';x.fillRect(0,0,W,H);
+  const gr=x.createLinearGradient(0,0,0,260);gr.addColorStop(0,'#ffd9a8');gr.addColorStop(1,'#9fd0ff');x.fillStyle=gr;x.fillRect(0,0,W,260);
+  x.fillStyle='#f07a2c';x.beginPath();x.moveTo(0,260);x.bezierCurveTo(200,190,420,200,620,250);x.lineTo(620,260);x.closePath();x.fill();
+  x.fillStyle='#4fae6a';x.beginPath();x.moveTo(620,260);x.bezierCurveTo(820,200,1040,190,1240,230);x.lineTo(1240,260);x.closePath();x.fill();
+  x.fillStyle='#ffd24d';x.beginPath();x.arc(1120,80,46,0,7);x.fill();
+  x.fillStyle='#22253a';x.font='700 54px Fredoka';x.fillText(`Le bilan de ${state.name||'moi'}`,70,110);
+  x.font='600 34px Fredoka';x.fillStyle='#3d7be0';x.fillText('2026 → 2027',70,165);
+  let y=430;
+  if(state.mot){x.fillStyle='#f07a2c';x.font='110px "Kaushan Script"';x.textAlign='center';x.fillText(state.mot.slice(0,22),W/2,y);x.textAlign='left';y+=50}
+  if(state.dessin){try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=state.dessin});const h=300,w=h*im.width/im.height;x.drawImage(im,(W-w)/2,y,w,h);y+=h+20}catch(e){}}
+  const bw=(W-140-30)/2,bh=260;
+  const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+  const imgs={};for(const s of S1)imgs[s.k]=(await Promise.all(items(s.k).filter(x=>x.img).slice(0,4).map(x=>load(x.img)))).filter(Boolean);
+  S1.forEach((s,i)=>{const bx=70+(i%2)*(bw+30),by=y+Math.floor(i/2)*(bh+24);
+    x.fillStyle=s.c+'22';x.beginPath();x.roundRect(bx,by,bw,bh,22);x.fill();
+    x.fillStyle=s.c;x.font='600 30px Fredoka';x.fillText(s.t,bx+24,by+46);
+    const im=imgs[s.k];x.fillStyle='#22253a';x.font='400 24px Nunito';wrap(x,clean(s.k)||(im.length?'':'…'),bx+24,by+86,bw-48,32,im.length?3:5);
+    let ix=bx+24;im.forEach(m=>{const h=70,w=Math.min(h*m.width/m.height,(bw-48-30)/4);x.drawImage(m,ix,by+bh-h-18,w,h);ix+=w+10})});
+  y+=2*bh+24+70;
+  x.fillStyle='#2fa36b';x.font='700 40px Fredoka';x.fillText('Mes résolutions pour 2027',70,y);y+=30;
+  state.r.filter(r=>r.t.trim()).forEach(r=>{
+    x.fillStyle='#fff';const top=y;x.beginPath();x.roundRect(70,top,W-140,r.c.trim()?96:64,14);x.fill();x.fillStyle='#2fa36b';x.fillRect(70,top,10,r.c.trim()?96:64);
+    x.fillStyle='#22253a';x.font='700 26px Nunito';wrap(x,r.t,100,top+42,W-200,30,1);
+    if(r.c.trim()){x.fillStyle='#6b6f86';x.font='400 22px Nunito';wrap(x,'Pour commencer : '+r.c,100,top+78,W-200,26,1)}
+    y+=(r.c.trim()?96:64)+14});
+  x.fillStyle='#f07a2c';x.font='700 44px Fredoka';x.textAlign='center';x.fillText('Et maintenant, en route !',W/2,H-70);
+  return cv;
+}
+$('saveImg').addEventListener('click',async()=>{
+  $('saveMsg').textContent='Préparation de l’affiche…';
+  const cv=await posterPNG();const url=cv.toDataURL('image/png');
+  $('posterImg').src=url;$('posterImg').style.display='block';$('poster').style.display='none';
+  let done=false;
+  try{const dl=await claude.use('downloads');if(dl){const b=atob(url.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+    await dl.save({filename:`affiche-${(state.name||'bilan').toLowerCase()}-2027.png`,data:new Blob([a],{type:'image/png'})});done=true}}catch(e){}
+  if(!done&&!window.claude){try{const l=document.createElement('a');l.href=url;l.download=`affiche-${(state.name||'bilan').toLowerCase()}-2027.png`;document.body.append(l);l.click();l.remove();done=true}catch(e){}}
+  $('saveMsg').textContent=done?'Affiche enregistrée !':'Appuie longuement sur l’image ci-dessous pour l’enregistrer dans tes photos.';
+});
+
+/* ---------- petites zones de dessin ---------- */
+function thumbBtn(src,open){const b=document.createElement('button');b.type='button';b.className='thumbb';const im=new Image();im.src=src;im.alt='Mon dessin';
+  const sp=document.createElement('span');sp.textContent='Toucher pour modifier le dessin';b.append(im,sp);b.addEventListener('click',open);return b}
+function kbFix(ta){ta.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t&&t.touchType==='stylus')return;if(document.activeElement===ta){ta.blur();ta.focus()}})}
+const COLS=[['#22253a','noir'],['#f07a2c','orange'],['#e8506a','rouge'],['#ff7eb6','rose'],['#ffc23d','jaune'],['#2fa36b','vert'],['#3d7be0','bleu'],['#8a55c8','violet'],['#8b5a2b','marron']];
+const ICON_GOMME='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 15l9-9 7 7-6 6H7z" fill="#ffd1dc" stroke="#22253a" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 10l7 7M7 19h13" stroke="#22253a" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function penBar(bar,pick){const bs=[];
+  COLS.forEach(([c,n],i)=>{const b=document.createElement('button');b.type='button';b.className='pen'+(i?'':' sel');b.style.setProperty('--p',c);b.setAttribute('aria-label','Couleur '+n);bs.push(b);
+    b.addEventListener('click',()=>{pick(c);bs.forEach(x=>x.classList.toggle('sel',x===b))});bar.append(b)});
+  const e=document.createElement('button');e.type='button';e.className='pen gomme';e.innerHTML=ICON_GOMME;e.setAttribute('aria-label','Gomme');bs.push(e);
+  e.addEventListener('click',()=>{pick('gomme');bs.forEach(x=>x.classList.toggle('sel',x===e))});bar.append(e)}
+function ink(g,tool,w){if(tool==='gomme'){g.globalCompositeOperation='destination-out';g.lineWidth=w*3.2}else{g.globalCompositeOperation='source-over';g.strokeStyle=tool;g.lineWidth=w}}
+const ICON_PEN='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+const ICON_TXT='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 19L8.5 5h1L15 19M5 14h7M17 12a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM20 12v7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const MP_RO=new ResizeObserver(es=>es.forEach(e=>e.target._fit&&e.target._fit()));
+function miniPad(key,color,ratio,onChange){
+  const wrap=document.createElement('div');wrap.className='mpad';
+  const box=document.createElement('div');box.className='mbox';box.style.aspectRatio=ratio;box.style.borderColor=color;
+  const cv=document.createElement('canvas');box.append(cv);const g=cv.getContext('2d');
+  let pc='#22253a',on=false,lp=null;
+  const fit=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(devicePixelRatio||1,2),W=Math.round(r.width*d);if(cv.width===W)return;
+    cv.width=W;cv.height=Math.round(r.height*d);g.setTransform(d,0,0,d,0,0);if(state.d[key]){const im=new Image();im.onload=()=>g.drawImage(im,0,0,r.width,r.height);im.src=state.d[key]}};
+  cv._fit=fit;MP_RO.observe(cv);
+  const P=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure||.5}};
+  cv.addEventListener('pointerdown',e=>{on=true;lp=P(e);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!on)return;const p=P(e);g.lineCap=g.lineJoin='round';ink(g,pc,e.pointerType==='pen'?2+p.p*9:6);g.beginPath();g.moveTo(lp.x,lp.y);g.lineTo(p.x,p.y);g.stroke();lp=p});
+  const end=()=>{if(!on)return;on=false;const r=cv.getBoundingClientRect(),k=Math.min(1,480/r.width),o=document.createElement('canvas');o.width=Math.round(r.width*k);o.height=Math.round(r.height*k);
+    const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,o.width,o.height);og.drawImage(cv,0,0,o.width,o.height);state.d[key]=o.toDataURL('image/jpeg',.75);saveDraw(key);onChange()};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  const bar=document.createElement('div');bar.className='mbar';
+  penBar(bar,c=>{pc=c});
+  const clr=document.createElement('button');clr.type='button';clr.className='btn2';clr.textContent='Effacer';clr.style.setProperty('--sky',color);
+  clr.addEventListener('click',()=>{g.clearRect(0,0,cv.width,cv.height);delete state.d[key];saveDraw(key);onChange()});bar.append(clr);
+  wrap.append(box,bar);return wrap;
+}
+
+/* ---------- dessin ---------- */
+const pad=$('pad'),pctx=pad.getContext('2d');let pen='#22253a',drawing=false,last=null,padImg=null;
+penBar($('pens'),c=>{pen=c});
+const clr=document.createElement('button');clr.type='button';clr.className='btn2';clr.textContent='Tout effacer';
+clr.addEventListener('click',()=>{pctx.clearRect(0,0,pad.width,pad.height);state.dessin='';touch()});$('pens').append(clr);
+function sizePad(){
+  const r=pad.getBoundingClientRect();if(!r.width)return;const d=Math.min(devicePixelRatio||1,2);
+  if(pad.width===Math.round(r.width*d))return;
+  pad.width=Math.round(r.width*d);pad.height=Math.round(r.height*d);pctx.setTransform(d,0,0,d,0,0);
+  if(state.dessin){const im=new Image();im.onload=()=>pctx.drawImage(im,0,0,r.width,r.height);im.src=state.dessin}
+}
+const padRO=new ResizeObserver(sizePad);padRO.observe(pad);
+function pt(e){const r=pad.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure||.5}}
+pad.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);pad.setPointerCapture(e.pointerId)});
+pad.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);pctx.lineCap='round';pctx.lineJoin='round';
+  ink(pctx,pen,e.pointerType==='pen'?3+p.p*14:8);pctx.beginPath();pctx.moveTo(last.x,last.y);pctx.lineTo(p.x,p.y);pctx.stroke();last=p});
+const endDraw=()=>{if(!drawing)return;drawing=false;
+  const c=document.createElement('canvas'),r=pad.getBoundingClientRect(),s=Math.min(1,640/r.width);c.width=Math.round(r.width*s);c.height=Math.round(r.height*s);
+  c.getContext('2d').drawImage(pad,0,0,c.width,c.height);state.dessin=c.toDataURL('image/png');touch();paintMap()};
+pad.addEventListener('pointerup',endDraw);pad.addEventListener('pointercancel',endDraw);
+
+/* ---------- confettis ---------- */
+const fx=$('fx'),fxc=fx.getContext('2d');let parts=[],raf=0;
+function confetti(n,x0,y0){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  fx.width=innerWidth;fx.height=innerHeight;
+  const cols=Object.values(C).concat('#ffc23d');
+  for(let i=0;i<n;i++)parts.push({x:x0??innerWidth/2,y:y0??innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,r:Math.random()*6+4,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.4,life:90+Math.random()*40});
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){fxc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.life-->0);parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.a+=p.va;fxc.save();fxc.translate(p.x,p.y);fxc.rotate(p.a);fxc.fillStyle=p.c;fxc.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);fxc.restore()});
+  raf=parts.length?requestAnimationFrame(tick):0;if(!raf)fxc.clearRect(0,0,fx.width,fx.height)}
+
+/* ---------- musique ---------- */
+const BPM=104,S16=60/BPM/4;
+const CH=[[60,64,67],[59,62,67],[57,60,64],[57,60,65]],BASS=[36,43,45,41];
+const MEL=[
+ [72,0,69,0,67,0,69,0,72,0,0,74,72,0,69,0],[74,0,72,0,67,0,0,69,67,0,64,0,67,0,0,0],
+ [69,0,72,0,76,0,74,0,72,0,69,0,67,0,64,0],[69,0,67,0,64,0,0,62,60,0,62,0,64,0,0,0],
+ [76,0,74,0,72,0,74,0,76,0,0,79,76,0,74,0],[74,0,76,0,74,0,72,0,67,0,0,0,69,0,72,0],
+ [72,0,69,0,72,0,76,0,74,0,72,0,69,0,67,0],[65,0,67,0,69,0,0,67,64,0,0,62,60,0,0,0]];
+const M={ctx:null,out:null,on:false,iv:0,step:0,t:0,noise:null};
+const hz=m=>440*2**((m-69)/12);
+function actx(){if(!M.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;M.ctx=new A();M.out=M.ctx.createGain();M.out.connect(M.ctx.destination);
+  const b=M.ctx.createBuffer(1,M.ctx.sampleRate*.3,M.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;M.noise=b}
+  M.out.gain.value=.5*(state.settings.vol??.5);if(M.ctx.state==='suspended')M.ctx.resume();return M.ctx}
+function tone(type,f,t,dur,g,dest){const c=M.ctx,o=c.createOscillator(),e=c.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(g,t+.01);e.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(e);e.connect(dest||M.out);o.start(t);o.stop(t+dur+.05)}
+function marimba(m,t,g=.22){tone('sine',hz(m),t,.42,g);tone('sine',hz(m)*4,t,.08,g*.25)}
+function kick(t){const c=M.ctx,o=c.createOscillator(),e=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);e.gain.setValueAtTime(.55,t);e.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(e);e.connect(M.out);o.start(t);o.stop(t+.22)}
+function noise(t,fq,type,dur,g){const c=M.ctx,s=c.createBufferSource(),fl=c.createBiquadFilter(),e=c.createGain();s.buffer=M.noise;fl.type=type;fl.frequency.value=fq;e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(e);e.connect(M.out);s.start(t);s.stop(t+dur+.02)}
+function beat(st,t){
+  const bar=Math.floor(st/16)%8,i=st%16,ch=bar%4;
+  if(i===0)CH[ch].forEach(n=>tone('triangle',hz(n),t,S16*15,.035));
+  if(i===0||i===8)kick(t);
+  if(i===4||i===12)noise(t,1800,'bandpass',.12,.14);
+  if(i%4===2)noise(t,7500,'highpass',.04,.06);
+  if(i===0||i===6||i===10)tone('triangle',hz(BASS[ch]+(i===10?12:0)),t,.28,.3);
+  const m=MEL[bar][i];if(m&&Math.floor(st/128)%2===0||m&&bar%2===1)marimba(m,t);
+}
+function sched(){const c=M.ctx;while(M.t<c.currentTime+.15){beat(M.step,M.t);M.step++;M.t+=S16}}
+function musicOn(on){
+  if(on){if(!actx())return;M.on=true;M.step=0;M.t=M.ctx.currentTime+.08;clearInterval(M.iv);M.iv=setInterval(sched,25)}
+  else{M.on=false;clearInterval(M.iv)}
+  $('music').setAttribute('aria-pressed',String(M.on));$('musicLbl').textContent=M.on?'Pause':'Musique';
+}
+function chime(big){if(!M.on)return;const t=M.ctx.currentTime+.02;(big?[72,76,79,84]:[76,79]).forEach((n,k)=>marimba(n,t+k*.09,.3))}
+$('music').addEventListener('click',()=>musicOn(!M.on));
+document.addEventListener('visibilitychange',()=>{if(M.ctx)document.hidden?M.ctx.suspend():M.on&&M.ctx.resume()});
+
+/* ---------- réglages des parents ---------- */
+{let hold=0;const pb=$('parentsBtn');
+ const startH=e=>{e.preventDefault();hold=setTimeout(()=>{$('parents').classList.toggle('on');syncSet()},1500)};
+ const stopH=()=>clearTimeout(hold);
+ pb.addEventListener('pointerdown',startH);pb.addEventListener('pointerup',stopH);pb.addEventListener('pointerleave',stopH);pb.addEventListener('pointercancel',stopH);
+ pb.addEventListener('contextmenu',e=>e.preventDefault())}
+function syncSet(){$('setLock').checked=!!state.settings.lock;$('setVol').value=state.settings.vol??.5}
+$('setLock').addEventListener('change',e=>{state.settings.lock=e.target.checked;touch()});
+$('setVol').addEventListener('input',e=>{state.settings.vol=+e.target.value;if(M.out)M.out.gain.value=.5*state.settings.vol;touch()});
+{let armed=0;$('wipe').addEventListener('click',()=>{const b=$('wipe');
+  if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Effacer toutes les réponses'},4000);b.textContent='Toucher encore pour confirmer l’effacement';return}
+  clearTimeout(armed);armed=0;b.textContent='Effacer toutes les réponses';
+  const keep=state.settings,old=Object.keys(state.d||{});state={name:'',a:{},p:{},r:[{t:'',c:''},{t:'',c:''},{t:'',c:''}],mot:'',dessin:'',d:{},v:{},step:0,settings:keep};if(db&&dbOk)old.forEach(k=>db.doc('dessins/'+k).delete().catch(()=>{}));
+  pctx.clearRect(0,0,pad.width,pad.height);$('name').value=state.name;touch();show();$('parents').classList.remove('on')})}
+
+/* ---------- navigation ---------- */
+function show(){
+  const k=SCREENS[state.step];
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  if(S1.some(s=>s.k===k)){renderStep1();$('s-step1').classList.add('on')}
+  else{$('s-'+k).classList.add('on');if(k==='pont')renderBridge();if(k==='resolutions')renderRes();if(k==='mot')renderMot();if(k==='affiche')renderPoster()}
+  $('back').style.visibility=state.step?'visible':'hidden';
+  $('next').style.display=state.step===8?'none':'';
+  $('next').textContent=state.step===0?'C’est parti !':state.step===4?'Traverser le pont →':state.step===7?'Voir mon affiche →':'Suivant →';
+  $('hello').textContent=state.name||'toi';
+  $('needMsg').textContent='';updNav();
+  paintMap();
+}
+function firstOpen(){for(let i=0;i<8;i++)if(need(i)>0)return i;return 8}
+function go(i){
+  const from=state.step;i=Math.max(0,Math.min(8,i));
+  if(i>from&&state.settings.lock&&i>firstOpen()){
+    const n=$('next'),m=$('needMsg');m.textContent=needMsg(Math.min(from,firstOpen()));
+    n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake');return}
+  const done=from>0&&i>from&&filled(from);
+  state.step=i;touch();show();
+  if(done){paintMap(from);const el=document.querySelectorAll('#stops .stop')[from],r=el.getBoundingClientRect();
+    confetti(from===4?120:40,r.left+r.width/2,r.top+r.height/2);chime(from===4)}
+  if(state.step===8&&from<8){setTimeout(()=>confetti(220),350);chime(true)}
+  scrollTo({top:0,behavior:'smooth'});
+}
+$('next').addEventListener('click',()=>go(state.step+1));
+$('back').addEventListener('click',()=>go(state.step-1));
+$('name').addEventListener('input',e=>{state.name=e.target.value;$('hello').textContent=state.name||'toi';touch()});
+$('mot').addEventListener('input',e=>{state.mot=e.target.value;showWord(false);touch();paintMap()});
+$('mot').addEventListener('change',()=>showWord(true));
+kbFix($('mot'));kbFix($('name'));
+$('addRes').addEventListener('click',()=>{if(state.r.length<5){state.r.push({t:'',c:''});touch();renderRes()}});
+
+/* ---------- démarrage ---------- */
+function apply(s){if(s&&typeof s==='object'){state=Object.assign(state,s);state.settings=Object.assign({lock:true,vol:.5},s.settings||{});if(!state.d||typeof state.d!=='object')state.d={};if(!state.v||typeof state.v!=='object')state.v={};if(!Array.isArray(state.r)||!state.r.length)state.r=[{t:'',c:''},{t:'',c:''},{t:'',c:''}]}
+  $('name').value=state.name||'';show()}
+function start(hot){
+  buildMap();
+  apply(hot&&hot.state?hot.state:local());
+  window.claude?.hot?.snapshot(()=>({state}));
+  (async()=>{
+    try{
+      db=await claude.use('db');if(!db){$('saved').textContent='Tes réponses sont gardées sur cet appareil.';return}
+      const timer=setTimeout(()=>{},10000);
+      const snap=await db.doc('bilan/2026').get();clearTimeout(timer);
+      dbOk=true;
+      if(snap.exists&&!dirty)apply(JSON.parse(JSON.stringify(snap.data())));
+      try{const ds=await db.collection('dessins').get();if(!dirty&&ds.docs.length){ds.docs.forEach(x=>{const v=x.data();if(v&&v.img)state.d[x.id]=v.img});show()}}catch(e){}
+      $('saved').textContent='Tes réponses sont enregistrées.';
+      if(dirty)push();
+    }catch(e){$('saved').textContent='Tes réponses sont gardées sur cet appareil.'}
+  })();
+  (async()=>{try{tts=await claude.use('tts');if(tts)document.querySelectorAll('.say').forEach(b=>b.classList.add('ok'))}catch(e){}})();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
